@@ -34,6 +34,6 @@ Shipping companies operate with warehouses to handle transportation logistics.
 
 Employees work at branches, and some employees manage warehouses.
 
-Purpose
+# Purpose
 
 The goal of this model is to support efficient inventory management, flexible supplier relationships, and scalable distribution across multiple locations. It enables tracking of product availability, supplier performance, and logistics operations, forming a foundation for further database queries and analysis in later project stages.
