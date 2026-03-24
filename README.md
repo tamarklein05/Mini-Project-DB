@@ -20,6 +20,8 @@ Inventory: Tracks the quantity of each product available in each warehouse.
 
 Shipping Companies: External logistics providers responsible for transportation between warehouses and other locations.
 
+Cities: Represent geographic locations. Cities are used to model the physical placement of branches and warehouses within the system.
+
 # Relationships
 
 Suppliers provide products (many-to-many), allowing multiple sourcing options per product.
@@ -33,6 +35,10 @@ Warehouses supply products to branches.
 Shipping companies operate with warehouses to handle transportation logistics.
 
 Employees work at branches, and some employees manage warehouses.
+
+Branches are located in cities, where each branch must belong to exactly one city, and each city can have at most one branch.
+
+Warehouses are located in cities, where each warehouse must belong to exactly one city, and each city can contain multiple warehouses.
 
 # Purpose
 
