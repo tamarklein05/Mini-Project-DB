@@ -1,45 +1,131 @@
-# Mini-Project-DB
+# Footwear Supply Chain Database  
+*Tamar Klein 327720512*
+*Chaya Azmon 327704482*
 
-# Overview
+---
 
-This module models the logistics and supply chain operations of a shoe retail company. It focuses on how products are sourced from suppliers, stored in warehouses, and distributed across branches, while managing inventory, employees, and transportation partners.
+## Table of Contents
+- Phase 1: Design and Build the Database  
+- Introduction  
+- ERD (Entity-Relationship Diagram)  
+- DSD (Data Structure Diagram)  
+- SQL Scripts  
+- Data  
+- Backup   
 
-# Main Components
+---
 
-Products: Represent the different types of shoes sold by the company, including their attributes such as category and pricing.
+## Phase 1: Design and Build the Database
 
-Suppliers: External entities that provide products. A product can be supplied by multiple suppliers, allowing flexibility in sourcing.
+### Introduction
+The **Footwear Supply Chain Database** is designed to manage a retail system that includes products, suppliers, warehouses, branches, employees, and logistics.
 
-Warehouses: Facilities used to store inventory before distribution to branches.
+The system provides a structured and efficient way to store, manage, and track operational data across the supply chain.
 
-Branches: Physical retail locations that receive products from warehouses.
+---
 
-Employees: Staff members working in branches or managing warehouses.
+### Purpose of the Database
+This database serves as a reliable solution to:
 
-Inventory: Tracks the quantity of each product available in each warehouse.
+- Manage product catalog and categories  
+- Track suppliers and shipping companies  
+- Handle warehouse inventory and stock levels  
+- Manage branch operations and employees  
+- Maintain logistics and supply relationships  
 
-Shipping Companies: External logistics providers responsible for transportation between warehouses and other locations.
+---
 
-Cities: Represent geographic locations. Cities are used to model the physical placement of branches and warehouses within the system.
+### Potential Use Cases
+- **Store Managers** track inventory and product availability  
+- **Warehouse Staff** manage stock and supply flow  
+- **Logistics Teams** handle transportation and supplier relations  
+- **Management** monitors operations and ensures data consistency  
 
-# Relationships
+---
 
-Suppliers provide products (many-to-many), allowing multiple sourcing options per product.
+## ERD (Entity-Relationship Diagram)
 
-Warehouses store inventory records, each representing a specific product and quantity.
+---
 
-Products are tracked within inventory to monitor stock levels across warehouses.
+## DSD (Data Structure Diagram)
 
-Warehouses supply products to branches.
+---
 
-Shipping companies operate with warehouses to handle transportation logistics.
+## SQL Scripts
 
-Employees work at branches, and some employees manage warehouses.
+The following SQL scripts are included in the project:
 
-Branches are located in cities, where each branch must belong to exactly one city, and each city can have at most one branch.
+- **Create Tables Script**  
+  `init-db/createTables.sql`
 
-Warehouses are located in cities, where each warehouse must belong to exactly one city, and each city can contain multiple warehouses.
+- **Insert Data Script**  
+  `init-db/insertTables.sql`
 
-# Purpose
+- **Drop Tables Script**  
+  `init-db/dropTables.sql`
 
-The goal of this model is to support efficient inventory management, flexible supplier relationships, and scalable distribution across multiple locations. It enables tracking of product availability, supplier performance, and logistics operations, forming a foundation for further database queries and analysis in later project stages.
+- **Select All Tables Script**
+  `init-db/selectallTables.sql`
+
+---
+
+## Data
+
+### Method 1: SQL Seed Data
+- Data is inserted automatically during Docker initialization  
+- Uses predefined SQL scripts  
+- Ensures a consistent starting state  
+
+---
+
+### Method 2: Python Generated Data
+- File: `generate_data.py`  
+- Generates realistic random data  
+- Ensures:
+  - Primary key uniqueness  
+  - Foreign key validity  
+  - No constraint violations  
+
+- Inserts all data in a single transaction  
+- Rolls back on failure  
+- Safe to run multiple times  
+
+---
+
+### Method 3: CSV Data + Python Loader
+- CSV files: `csv-data/*.csv`  
+- Loader script: `insert_csv.py`  
+
+Each CSV file corresponds to a table:
+- CITY  
+- SUPPLIER  
+- PRODUCT  
+- SHIPPINGCOMPANY  
+- BRANCH  
+- EMPLOYEE  
+- WAREHOUSE  
+- INVENTORY  
+- SUPPLIESBRANCH  
+- TRANSPORTSFROM  
+- SUPPLIES  
+
+Features:
+- Supports **append mode** (no duplicate conflicts)  
+- Automatically remaps:
+  - Primary keys  
+  - Foreign keys  
+  - Unique fields (names, phones, emails, etc.)  
+
+---
+
+## Running the System
+
+### Start Database (Docker)
+docker compose up -d
+
+### Generate Random Data
+python generate_data.py
+
+### Insert CSV Data
+python insert_csv.py
+
