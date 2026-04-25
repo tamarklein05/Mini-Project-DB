@@ -6,6 +6,7 @@
 
 ## Table of Contents
 - Phase 1: Design and Build the Database  
+- Project Structure  
 - Introduction  
 - ERD (Entity-Relationship Diagram)  
 - DSD (Data Structure Diagram)  
@@ -16,6 +17,14 @@
 ---
 
 ## Phase 1: Design and Build the Database
+
+### Project Structure
+
+- `Phase 1/Scripts/` - SQL scripts (create, insert, drop, select-all)
+- `Phase 1/generateData/` - Python scripts for generated data and CSV loading
+- `Phase 1/csvData/` - CSV seed files per table
+- `Phase 1/docker-compose.yml` - PostgreSQL + pgAdmin services
+- `Phase 1/README.md` - Project documentation
 
 ### Introduction
 The **Footwear Supply Chain Database** is designed to manage a retail system that includes products, suppliers, warehouses, branches, employees, and logistics.
@@ -56,16 +65,16 @@ This database serves as a reliable solution to:
 The following SQL scripts are included in the project:
 
 - **Create Tables Script**  
-  `init-db/createTables.sql`
+  `Scripts/createTables.sql`
 
 - **Insert Data Script**  
-  `init-db/insertTables.sql`
+  `Scripts/insertTables.sql`
 
 - **Drop Tables Script**  
-  `init-db/dropTables.sql`
+  `Scripts/dropTables.sql`
 
 - **Select All Tables Script**  
- `init-db/selectallTables.sql`
+ `Scripts/selectallTables.sql`
 
 ---
 
@@ -79,7 +88,7 @@ The following SQL scripts are included in the project:
 ---
 
 ### Method 2: Python Generated Data
-- File: `generate_data.py`  
+- File: `generateData/generate_data.py`  
 - Generates realistic random data  
 - Ensures:
   - Primary key uniqueness  
@@ -93,8 +102,8 @@ The following SQL scripts are included in the project:
 ---
 
 ### Method 3: CSV Data + Python Loader
-- CSV files: `csv-data/*.csv`  
-- Loader script: `insert_csv.py`  
+- CSV files: `csvData/*.csv`  
+- Loader script: `csvData/insert_csv.py`  
 
 Each CSV file corresponds to a table:
 - CITY  
@@ -121,11 +130,19 @@ Features:
 ## Running the System
 
 ### Start Database (Docker)
+Run from inside the `Phase 1` folder:
+
 docker compose up -d
 
 ### Generate Random Data
-python generate_data.py
+python generateData/generate_data.py
 
 ### Insert CSV Data
-python insert_csv.py
+python csvData/insert_csv.py
+
+## Backup
+Last backup was created on 24/04/26
+
+**Backup File:** [Open Backup Folder](file:///C:/Users/ASUS/Downloads)
+
 

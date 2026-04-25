@@ -4,7 +4,8 @@ import os
 import psycopg2
 from psycopg2.extras import execute_batch
 
-DATA_DIR = "csv-data"
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA_DIR = os.path.join(BASE_DIR, "csvData")
 CLEAR_BEFORE_INSERT = os.getenv("CLEAR_BEFORE_INSERT", "0") == "1"
 TABLE_ORDER = [
     "CITY",
@@ -160,7 +161,32 @@ def remap_for_append(rows, cur):
         0,
         fetch_max_id(cur, "inventory", "inventory_id"),
     )
+    existing_supplier_ids = {int(v) for v in fetch_set(cur, "SELECT supplier_id FROM supplier")}
+    existing_inventory_ids = {int(v) for v in fetch_set(cur, "SELECT inventory_id FROM inventory")}
     city_name_map = {}
+
+    available_supplier_targets = sorted(set(supplier_id_map.values()) | existing_supplier_ids)
+    available_inventory_targets = sorted(set(inventory_id_map.values()) | existing_inventory_ids)
+
+    def map_supplier_reference(source_supplier_id):
+        source_id = int(source_supplier_id)
+        if source_id in supplier_id_map:
+            return supplier_id_map[source_id]
+        if source_id in existing_supplier_ids:
+            return source_id
+        if not available_supplier_targets:
+            raise ValueError("No supplier IDs available to map SUPPLIES rows")
+        return available_supplier_targets[(source_id - 1) % len(available_supplier_targets)]
+
+    def map_inventory_reference(source_inventory_id):
+        source_id = int(source_inventory_id)
+        if source_id in inventory_id_map:
+            return inventory_id_map[source_id]
+        if source_id in existing_inventory_ids:
+            return source_id
+        if not available_inventory_targets:
+            raise ValueError("No inventory IDs available to map SUPPLIES rows")
+        return available_inventory_targets[(source_id - 1) % len(available_inventory_targets)]
 
     new_city = []
     for city_name, zipcode, region in rows["CITY"]:
@@ -260,7 +286,7 @@ def remap_for_append(rows, cur):
     ]
 
     rows["SUPPLIES"] = [
-        (delivery_time, supplier_id_map[int(supplier_id)], inventory_id_map[int(inventory_id)])
+        (delivery_time, map_supplier_reference(supplier_id), map_inventory_reference(inventory_id))
         for delivery_time, supplier_id, inventory_id in rows["SUPPLIES"]
     ]
 
