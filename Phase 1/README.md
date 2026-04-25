@@ -143,6 +143,4 @@ python csvData/insert_csv.py
 ## Backup
 Last backup was created on 24/04/26
 
-**Backup File:** [Open Backup Folder](file:///C:/Users/ASUS/Downloads)
-
 
