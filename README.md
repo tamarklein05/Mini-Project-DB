@@ -44,11 +44,11 @@ This database serves as a reliable solution to:
 ---
 
 ## ERD (Entity-Relationship Diagram)
-
+<img width="3570" height="1797" alt="erdplus" src="https://github.com/user-attachments/assets/96bf862b-fea4-4c31-ab2b-5997b32f9552" />
 ---
 
 ## DSD (Data Structure Diagram)
-
+<img width="4512" height="1797" alt="erdplus (1)" src="https://github.com/user-attachments/assets/a71d2bd4-1f95-4a4d-82cd-40d8350464f7" />
 ---
 
 ## SQL Scripts
@@ -64,8 +64,8 @@ The following SQL scripts are included in the project:
 - **Drop Tables Script**  
   `init-db/dropTables.sql`
 
-- **Select All Tables Script**
-  `init-db/selectallTables.sql`
+- **Select All Tables Script**  
+ `init-db/selectallTables.sql`
 
 ---
 
