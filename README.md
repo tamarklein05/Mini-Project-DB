@@ -30,6 +30,8 @@
 The **Footwear Supply Chain Database** is designed to manage a retail system that includes products, suppliers, warehouses, branches, employees, and logistics.
 
 The system provides a structured and efficient way to store, manage, and track operational data across the supply chain.
+### Initial design of the application screens: 
+https://ai.studio/apps/5f0b293a-9d73-409e-aaea-005578f5ff93
 
 ---
 
@@ -58,6 +60,9 @@ This database serves as a reliable solution to:
 
 ## DSD (Data Structure Diagram)
 <img width="4512" height="1797" alt="erdplus (1)" src="https://github.com/user-attachments/assets/a71d2bd4-1f95-4a4d-82cd-40d8350464f7" />
+
+<img width="1417" height="1011" alt="DSDforDB" src="https://github.com/user-attachments/assets/3ac3c552-3200-4c9e-9aea-5454a0bd598d" />
+
 ---
 
 ## SQL Scripts
