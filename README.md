@@ -30,6 +30,8 @@
 The **Footwear Supply Chain Database** is designed to manage a retail system that includes products, suppliers, warehouses, branches, employees, and logistics.
 
 The system provides a structured and efficient way to store, manage, and track operational data across the supply chain.
+### Initial design of the application screens: 
+https://ai.studio/apps/5f0b293a-9d73-409e-aaea-005578f5ff93
 
 ---
 
