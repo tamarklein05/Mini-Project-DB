@@ -15,17 +15,17 @@ from psycopg2.extras import Json
 
 
 DEFAULT_COUNTS = {
-    "city": 2250,
-    "supplier": 2250,
-    "product": 2250,
-    "shippingcompany": 2250,
-    "branch": 2250,
-    "employee": 2250,
-    "warehouse": 2250,
-    "inventory": 2250,
+    "city": 200,
+    "supplier": 200,
+    "product": 200,
+    "shippingcompany": 200,
+    "branch": 200,
+    "employee": 200,
+    "warehouse": 200,
+    "inventory": 200,
     "suppliesbranch": 7500,
     "transportsfrom": 7500,
-    "supplies": 2250,
+    "supplies": 200,
 }
 
 SERIAL_START = 1
