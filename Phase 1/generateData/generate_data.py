@@ -347,9 +347,9 @@ def get_db_connection():
     return psycopg2.connect(
         host=os.getenv("DB_HOST", "localhost"),
         port=int(os.getenv("DB_PORT", "5432")),
-        dbname=os.getenv("DB_NAME", os.getenv("DB_NAME_SECRET", "MiniProjectDB")),
-        user=os.getenv("DB_USER", os.getenv("DB_USER_SECRET", "DBProject")),
-        password=os.getenv("DB_PASSWORD", os.getenv("DB_PASSWORD_SECRET", "Tamark05")),
+        dbname=os.getenv("DB_NAME", os.getenv("DB_NAME_SECRET", "PostgreSQL_DB")),
+        user=os.getenv("DB_USER", os.getenv("DB_USER_SECRET", "chaya")),
+        password=os.getenv("DB_PASSWORD", os.getenv("DB_PASSWORD_SECRET", "chaya")),
     )
 
 
