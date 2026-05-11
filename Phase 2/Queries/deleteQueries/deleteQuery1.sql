@@ -1,0 +1,4 @@
+DELETE FROM SUPPLIER
+WHERE supplier_id NOT IN (
+    SELECT DISTINCT supplier_id FROM SUPPLIES
+);

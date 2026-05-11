@@ -13,6 +13,7 @@
 - SQL Scripts  
 - Data  
 - Backup   
+- Phase 2: Queries  
 
 ---
 
@@ -149,3 +150,123 @@ python csvData/insert_csv.py
 Last backup was created on 28/04/26
 
 
+## Phase 2: Queries
+
+### Select Queries
+
+#### Select Query 1
+This query shows each supplier with the number of distinct products they supplied and the total number of deliveries recorded. Version 1 is more efficient because it performs the joins and aggregation in one pass, while version 2 uses correlated subqueries and repeats work for each supplier.
+
+- Photo of the query:  
+version 1:  
+version 2:  
+- Photo of executing the query:  
+version 1:  
+version 2:  
+- Photo of the results of the query: [add image here]
+
+#### Select Query 2
+This query finds products whose last recorded delivery was more than one year ago. Version 1 is more efficient because it computes the grouped result and filters it directly with `HAVING`, while version 2 wraps the same logic in a derived table.
+
+- Photo of the query: [add image here]
+- Photo of executing the query: [add image here]
+- Photo of the results of the query: [add image here]
+
+#### Select Query 3
+This query returns the top-selling category per region based on total inventory quantity. Version 1 is more efficient in PostgreSQL because `DISTINCT ON` can return the first row per region after sorting, while version 2 uses `ROW_NUMBER()` and does extra ranking work.
+
+- Photo of the query: [add image here]
+- Photo of executing the query: [add image here]
+- Photo of the results of the query: [add image here]
+
+#### Select Query 4
+This query compares product categories by price and returns the categories whose average price is above the overall product average. Version 1 is more efficient because it uses a direct aggregate subquery, while version 2 is more verbose and performs extra aggregation steps to reach the same result.
+
+- Photo of the query: [add image here]
+- Photo of executing the query: [add image here]
+- Photo of the results of the query: [add image here]
+
+#### Select Query 5
+This query lists shipping companies that service at least two regions, along with the number of regions they cover. It helps identify the most geographically flexible transport partners in the system.
+
+- Photo of the query: [add image here]
+- Photo of executing the query: [add image here]
+- Photo of the results of the query: [add image here]
+
+#### Select Query 6
+This query shows products with their total stock and delivery count, but only for products that had at least one delivery in the current year. It is useful for identifying products that are actively being supplied and managed throughout the year.
+
+- Photo of the query: [add image here]
+- Photo of executing the query: [add image here]
+- Photo of the results of the query: [add image here]
+
+#### Select Query 7
+This query groups employees by branch and hire year to show hiring trends over time. It makes it easy to see which branches hired the most employees in each year.
+
+- Photo of the query: [add image here]
+- Photo of executing the query: [add image here]
+- Photo of the results of the query: [add image here]
+
+#### Select Query 8
+This query returns the most recently hired employee for each branch, along with the number of days since they were hired. It is useful for quickly checking the latest staffing changes per branch.
+
+- Photo of the query: [add image here]
+- Photo of executing the query: [add image here]
+- Photo of the results of the query: [add image here]
+
+### Delete Queries
+
+#### Delete Query 1
+This query deletes suppliers that are not referenced in the supplies table, which helps remove unused supplier records and keep the database clean.
+
+- Photo of the database before the query: [add image here]
+- Photo of executing the query: [add image here]
+- Photo of the database after the query: [add image here]
+
+#### Delete Query 2
+This query removes cities that are no longer referenced by branches, employees, or warehouses. It is a cleanup query for unused location data.
+
+- Photo of the database before the query: [add image here]
+- Photo of executing the query: [add image here]
+- Photo of the database after the query: [add image here]
+
+#### Delete Query 3
+This query deletes shipping companies that are not effectively connected to the transport network through the warehouse-city relationship. It helps keep only relevant logistics partners in the database.
+
+- Photo of the database before the query: [add image here]
+- Photo of executing the query: [add image here]
+- Photo of the database after the query: [add image here]
+
+### Update Queries
+
+#### Update Query 1
+This query applies a 10% discount to products in the casual and slippers categories when their price is above the overall average price. It is a price adjustment query for selected product groups.
+
+- Photo of the database before the query: [add image here]
+- Photo of executing the query: [add image here]
+- Photo of the database after the query: [add image here]
+
+#### Update Query 2
+This query increases warehouse capacity by 20% for warehouses that are operating near full capacity. It is meant to simulate scaling up storage space in busy warehouses.
+
+- Photo of the database before the query: [add image here]
+- Photo of executing the query: [add image here]
+- Photo of the database after the query: [add image here]
+
+#### Update Query 3
+This query adds size 50 to the size range of sports products when that size is not already available. It expands the available product sizes for the sports category.
+
+- Photo of the database before the query: [add image here]
+- Photo of executing the query: [add image here]
+- Photo of the database after the query: [add image here]
+
+
+### Rollback/Commit
+
+#### Update query with commit
+- Photo of the database after updating:
+- Photo of the database after commiting the changes: 
+
+#### Update query with rollback
+- Photo of the database after updating:
+- Photo of the database after rolling back the changes:
