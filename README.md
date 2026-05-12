@@ -5,15 +5,15 @@
 ---
 
 ## Table of Contents
-- Phase 1: Design and Build the Database  
-- Project Structure  
-- Introduction  
-- ERD (Entity-Relationship Diagram)  
-- DSD (Data Structure Diagram)  
-- SQL Scripts  
-- Data  
-- Backup   
-- Phase 2: Queries  
+- [Phase 1: Design and Build the Database](#phase-1-design-and-build-the-database)  
+- [Project Structure](#project-structure)  
+- [Introduction](#introduction)  
+- [ERD (Entity-Relationship Diagram)](#erd-entity-relationship-diagram)  
+- [DSD (Data Structure Diagram)](#dsd-data-structure-diagram)  
+- [SQL Scripts](#sql-scripts)  
+- [Data](#data)  
+- [Backup](#backup)  
+- [Phase 2: Queries](#phase-2-queries)  
 
 ---
 
