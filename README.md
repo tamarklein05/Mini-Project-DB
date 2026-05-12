@@ -158,14 +158,18 @@ Last backup was created on 28/04/26
 This query shows each supplier with the number of distinct products they supplied and the total number of deliveries recorded. Version 1 is more efficient because it performs the joins and aggregation in one pass, while version 2 uses correlated subqueries and repeats work for each supplier.
 
 ##### Photo of the query:  
-version 1: <img width="605" height="242" alt="select1_1" src="https://github.com/user-attachments/assets/f81b0183-b954-4aa1-bb39-3f82defab314" />
+##### version 1:
+<img width="605" height="242" alt="select1_1" src="https://github.com/user-attachments/assets/f81b0183-b954-4aa1-bb39-3f82defab314" />
 
-version 2: <img width="718" height="327" alt="select1_2" src="https://github.com/user-attachments/assets/f9ee3636-4b0c-48d8-95e9-fd8957556c6b" />
+##### version 2:
+<img width="718" height="327" alt="select1_2" src="https://github.com/user-attachments/assets/f9ee3636-4b0c-48d8-95e9-fd8957556c6b" />
 
 ##### Photo of executing the query:  
-version 1: <img width="893" height="755" alt="execselect1_1" src="https://github.com/user-attachments/assets/da1867d9-54f4-4507-9cb3-92101c2f3110" />
+##### version 1: 
+<img width="893" height="755" alt="execselect1_1" src="https://github.com/user-attachments/assets/da1867d9-54f4-4507-9cb3-92101c2f3110" />
 
-version 2: <img width="872" height="755" alt="execselect1_2" src="https://github.com/user-attachments/assets/84587473-bb78-4eac-ad24-8f679311518a" />
+##### version 2:
+<img width="872" height="755" alt="execselect1_2" src="https://github.com/user-attachments/assets/84587473-bb78-4eac-ad24-8f679311518a" />
 
 ##### Photo of the results of the query: 
 <img width="860" height="227" alt="resultselect1" src="https://github.com/user-attachments/assets/86c4d755-6d7f-4147-a39e-f9c63a3045ad" />
@@ -175,14 +179,18 @@ version 2: <img width="872" height="755" alt="execselect1_2" src="https://github
 This query finds products whose last recorded delivery was more than one year ago. Version 1 is more efficient because it computes the grouped result and filters it directly with `HAVING`, while version 2 wraps the same logic in a derived table.
 
 ##### Photo of the query:  
-version 1: <img width="617" height="242" alt="select2_1" src="https://github.com/user-attachments/assets/9225c656-a8b6-42b8-b900-5841cb634421" />
+##### version 1:
+<img width="617" height="242" alt="select2_1" src="https://github.com/user-attachments/assets/9225c656-a8b6-42b8-b900-5841cb634421" />
 
-version 2: <img width="582" height="412" alt="select2_2" src="https://github.com/user-attachments/assets/9df71980-4f74-4fea-8733-523f239a0d5e" />
+##### version 2:
+<img width="582" height="412" alt="select2_2" src="https://github.com/user-attachments/assets/9df71980-4f74-4fea-8733-523f239a0d5e" />
 
 ##### Photo of executing the query:  
-version 1: <img width="737" height="754" alt="execselect2_1" src="https://github.com/user-attachments/assets/a251ae17-1d01-45b5-a35b-f597345528af" />
+##### version 1:
+<img width="737" height="754" alt="execselect2_1" src="https://github.com/user-attachments/assets/a251ae17-1d01-45b5-a35b-f597345528af" />
 
-version 2: <img width="725" height="751" alt="execselect2_2" src="https://github.com/user-attachments/assets/7fb6c515-3456-41fe-bbd8-917355af5e48" />
+##### version 2:
+<img width="725" height="751" alt="execselect2_2" src="https://github.com/user-attachments/assets/7fb6c515-3456-41fe-bbd8-917355af5e48" />
 
 ##### Photo of the results of the query: 
 <img width="656" height="237" alt="resultselect2" src="https://github.com/user-attachments/assets/dad14872-cb8c-4bf3-b24f-11c94c347a80" />
@@ -192,14 +200,18 @@ version 2: <img width="725" height="751" alt="execselect2_2" src="https://github
 This query returns the top-selling category per region based on total inventory quantity. Version 1 is more efficient in PostgreSQL because `DISTINCT ON` can return the first row per region after sorting, while version 2 uses `ROW_NUMBER()` and does extra ranking work.
 
 ##### Photo of the query:  
-version 1: <img width="665" height="240" alt="select3_1" src="https://github.com/user-attachments/assets/befcadc7-185b-4a80-8c5c-8d38eb1704f2" />
+##### version 1:
+<img width="665" height="240" alt="select3_1" src="https://github.com/user-attachments/assets/befcadc7-185b-4a80-8c5c-8d38eb1704f2" />
 
-version 2: <img width="640" height="506" alt="select3_2" src="https://github.com/user-attachments/assets/bde9e709-f6c7-4fd9-b68d-27bbb2f1f564" />
+##### version 2:
+<img width="640" height="506" alt="select3_2" src="https://github.com/user-attachments/assets/bde9e709-f6c7-4fd9-b68d-27bbb2f1f564" />
 
 ##### Photo of executing the query:  
-version 1: <img width="762" height="748" alt="execselect3_1" src="https://github.com/user-attachments/assets/56d2487a-0cfe-47c8-83a7-c94c5bd402e1" />
+##### version 1:
+<img width="762" height="748" alt="execselect3_1" src="https://github.com/user-attachments/assets/56d2487a-0cfe-47c8-83a7-c94c5bd402e1" />
 
-version 2: <img width="890" height="743" alt="execselect3_2" src="https://github.com/user-attachments/assets/d910eeaf-f522-4f3d-bb86-bcf809322adb" />
+##### version 2:
+<img width="890" height="743" alt="execselect3_2" src="https://github.com/user-attachments/assets/d910eeaf-f522-4f3d-bb86-bcf809322adb" />
 
 ##### Photo of the results of the query: 
 <img width="587" height="236" alt="resultselect3" src="https://github.com/user-attachments/assets/1b2db19a-af59-4058-a13f-46c514f71b30" />
@@ -209,14 +221,18 @@ version 2: <img width="890" height="743" alt="execselect3_2" src="https://github
 This query compares product categories by price and returns the categories whose average price is above the overall product average. Version 1 is more efficient because it uses a direct aggregate subquery, while version 2 is more verbose and performs extra aggregation steps to reach the same result.
 
 ##### Photo of the query:  
-version 1: <img width="536" height="225" alt="select4_1" src="https://github.com/user-attachments/assets/b2f6972e-89b6-4781-980e-6e0b8ee4a2f9" />
+##### version 1:
+<img width="536" height="225" alt="select4_1" src="https://github.com/user-attachments/assets/b2f6972e-89b6-4781-980e-6e0b8ee4a2f9" />
 
-version 2: <img width="472" height="350" alt="select4_2" src="https://github.com/user-attachments/assets/b3789f4f-19c3-487e-8950-957df4c7739e" />
+##### version 2:
+<img width="472" height="350" alt="select4_2" src="https://github.com/user-attachments/assets/b3789f4f-19c3-487e-8950-957df4c7739e" />
 
 ##### Photo of executing the query:  
-version 1: <img width="652" height="746" alt="execselect4_1" src="https://github.com/user-attachments/assets/4b567ab8-42a5-4af1-afa9-71cf6f5c4510" />
+##### version 1:
+<img width="652" height="746" alt="execselect4_1" src="https://github.com/user-attachments/assets/4b567ab8-42a5-4af1-afa9-71cf6f5c4510" />
 
-version 2: <img width="656" height="750" alt="execselect4_2" src="https://github.com/user-attachments/assets/902f527c-7ed8-4648-89bc-5c9ea3c43140" />
+##### version 2:
+<img width="656" height="750" alt="execselect4_2" src="https://github.com/user-attachments/assets/902f527c-7ed8-4648-89bc-5c9ea3c43140" />
 
 ##### Photo of the results of the query: 
 <img width="641" height="113" alt="resultselect4" src="https://github.com/user-attachments/assets/7d16e27c-8738-48ca-8f87-d80dc1862477" />
@@ -283,7 +299,7 @@ This query deletes suppliers that are not referenced in the supplies table, whic
 <img width="1273" height="282" alt="beforedelete1" src="https://github.com/user-attachments/assets/a133d0a0-192b-40b8-aef3-f56fe88ef8bd" />
 
 ##### Photo of executing the query:
-<img width="1276" height="706" alt="execdelete1" src="https://github.com/user-attachments/assets/2a1971db-22ff-4c57-aacf-c3c28533b7ca" />
+<img width="713" height="743" alt="execdelete1" src="https://github.com/user-attachments/assets/8c8af810-fc15-4058-a3cc-10b68b794421" />
 
 ##### Photo of the database after the query:
 <img width="1282" height="278" alt="afterdelete1" src="https://github.com/user-attachments/assets/c73c8954-211b-41d4-8654-47a5aff049aa" />
@@ -292,47 +308,115 @@ This query deletes suppliers that are not referenced in the supplies table, whic
 #### Delete Query 2
 This query removes cities that are no longer referenced by branches, employees, or warehouses. It is a cleanup query for unused location data.
 
-- Photo of the database before the query: [add image here]
-- Photo of executing the query: [add image here]
-- Photo of the database after the query: [add image here]
+##### Photo of the database before the query:
+<img width="675" height="263" alt="beforedelete2" src="https://github.com/user-attachments/assets/a32a10f5-0f18-48be-89fd-e4ac73b823ea" />
+
+##### Photo of executing the query:
+<img width="722" height="742" alt="execdelete2" src="https://github.com/user-attachments/assets/81b46464-3df9-4186-94e2-00aafaa857ee" />
+
+##### Photo of the database after the query:
+<img width="665" height="277" alt="afterdelete2" src="https://github.com/user-attachments/assets/18a224cd-8c44-4a28-9690-6833a88712d3" />
+
 
 #### Delete Query 3
 This query deletes shipping companies that are not effectively connected to the transport network through the warehouse-city relationship. It helps keep only relevant logistics partners in the database.
 
-- Photo of the database before the query: [add image here]
-- Photo of executing the query: [add image here]
-- Photo of the database after the query: [add image here]
+##### Photo of the database before the query:
+<img width="917" height="277" alt="beforedelete3" src="https://github.com/user-attachments/assets/17a46378-e698-4839-88a8-f7d96b4cac9b" />
+
+##### Photo of executing the query:
+<img width="567" height="751" alt="execdelete3" src="https://github.com/user-attachments/assets/523eb837-6f74-4d16-808b-3cfad1af3675" />
+
+##### Photo of the database after the query:
+<img width="911" height="283" alt="afterdelete3" src="https://github.com/user-attachments/assets/5cebe436-d1d6-43cd-891e-5e28323cb910" />
+
 
 ### Update Queries
 
 #### Update Query 1
 This query applies a 10% discount to products in the casual and slippers categories when their price is above the overall average price. It is a price adjustment query for selected product groups.
 
-- Photo of the database before the query: [add image here]
-- Photo of executing the query: [add image here]
-- Photo of the database after the query: [add image here]
+##### Photo of the database before the query:
+<img width="905" height="272" alt="beforeupdate1" src="https://github.com/user-attachments/assets/cf3a51c5-e0f8-4305-9d7b-a6d5012453d7" />
+
+##### Photo of executing the query:
+<img width="643" height="748" alt="execupdate1" src="https://github.com/user-attachments/assets/0517b01e-e668-4fdd-9a09-432f30bb8e36" />
+
+##### Photo of the database after the query:
+<img width="906" height="257" alt="afterupdate1" src="https://github.com/user-attachments/assets/c3df3a47-f063-4bcd-af2a-2ff42f69d6d4" />
+
 
 #### Update Query 2
 This query increases warehouse capacity by 20% for warehouses that are operating near full capacity. It is meant to simulate scaling up storage space in busy warehouses.
 
-- Photo of the database before the query: [add image here]
-- Photo of executing the query: [add image here]
-- Photo of the database after the query: [add image here]
+##### Photo of the database before the query:
+<img width="445" height="267" alt="beforeupdate2" src="https://github.com/user-attachments/assets/afa06677-7aec-4591-9cec-40030124c560" />
+
+##### Photo of executing the query:
+<img width="892" height="751" alt="execupdate2" src="https://github.com/user-attachments/assets/414e673d-55e2-468b-a318-12a3b02147c7" />
+
+##### Photo of the database after the query:
+<img width="447" height="266" alt="afterupdate2" src="https://github.com/user-attachments/assets/a75e564d-e3cc-4629-aeb7-6419616f15fb" />
+
 
 #### Update Query 3
 This query adds size 50 to the size range of sports products when that size is not already available. It expands the available product sizes for the sports category.
 
-- Photo of the database before the query: [add image here]
-- Photo of executing the query: [add image here]
-- Photo of the database after the query: [add image here]
+##### Photo of the database before the query:
+<img width="441" height="257" alt="beforeupdate3" src="https://github.com/user-attachments/assets/34b67f8f-5af9-4a78-aa37-01edf9ac8e7f" />
+
+##### Photo of executing the query:
+<img width="598" height="747" alt="execupdate3" src="https://github.com/user-attachments/assets/a8e77f0e-c6e8-43ef-b993-a370826eaa4a" />
+
+##### Photo of the database after the query:
+<img width="462" height="262" alt="afterupdate3" src="https://github.com/user-attachments/assets/ffcc5d11-4aca-43eb-9def-5118865f36c9" />
 
 
 ### Rollback/Commit
 
 #### Update query with commit
-- Photo of the database after updating:
-- Photo of the database after commiting the changes: 
+##### Photo of the database after updating:
+<img width="462" height="262" alt="afterupdate3" src="https://github.com/user-attachments/assets/381dd1c1-da1d-4150-991f-69766b34baff" />
+
+##### Photo of the database after commiting the changes:
+<img width="462" height="262" alt="afterupdate3" src="https://github.com/user-attachments/assets/6fb396d2-b2fe-40fb-bbb9-23501d82aa93" />
+
 
 #### Update query with rollback
-- Photo of the database after updating:
-- Photo of the database after rolling back the changes:
+##### Photo of the database after updating:
+  <img width="906" height="257" alt="afterupdate1" src="https://github.com/user-attachments/assets/daaaeaa3-f4fe-48ae-b297-72f9d9059043" />
+
+##### Photo of the database after rolling back the changes:
+<img width="905" height="272" alt="beforeupdate1" src="https://github.com/user-attachments/assets/0b805642-bf14-4402-af83-9146fcd43100" />
+
+
+### Indexes
+
+#### Index No. 1
+Adding an index on product_id speeds up this query because it lets the database quickly locate matching rows without scanning the entire INVENTORY table, reducing the search from linear time to near-logarithmic time.
+
+##### Before adding the index
+<img width="935" height="748" alt="beforeindex1" src="https://github.com/user-attachments/assets/0f2790f6-26b1-4fdb-95b3-b7dad1da728e" />
+
+##### After adding the index
+<img width="935" height="748" alt="afterindex1" src="https://github.com/user-attachments/assets/ed66943c-9b2e-45d0-9285-f54c1ee2564b" />
+
+
+#### Index No. 2
+The index on company_id allows the database to avoid a full sequential scan of TRANSPORTSFROM and instead directly jump to the matching rows where company_id = 10, making the execution significantly faster
+
+##### Before adding the index
+<img width="516" height="750" alt="beforeindex2" src="https://github.com/user-attachments/assets/639b134d-6b19-4494-82a9-43d53497333a" />
+
+##### After adding the index
+<img width="490" height="746" alt="afterindex2" src="https://github.com/user-attachments/assets/7df05558-ba78-49fb-b2fe-fc1da771410b" />
+
+
+#### Index No. 3
+Adding an index on warehouse_id allows the database to efficiently locate only the rows in SUPPLIESBRANCH where warehouse_id = 20, instead of scanning the entire table, which significantly reduces query execution time.
+
+##### Before adding the index
+<img width="581" height="747" alt="beforeindex3" src="https://github.com/user-attachments/assets/e9a486a3-b625-4163-be22-301b9376e9d3" />
+
+##### After adding the index
+<img width="447" height="751" alt="afterindex3" src="https://github.com/user-attachments/assets/1153fa15-72ce-4402-ac86-993c61e050f6" />
