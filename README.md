@@ -319,7 +319,7 @@ This query removes cities that are no longer referenced by branches, employees, 
 
 
 #### Delete Query 3
-This query deletes shipping companies that are not effectively connected to the transport network through the warehouse-city relationship. It helps keep only relevant logistics partners in the database.
+This query deletes products that do not appear in the inventory table. It removes product records that are not linked to any stock entries.
 
 ##### Photo of the database before the query:
 <img width="917" height="277" alt="beforedelete3" src="https://github.com/user-attachments/assets/17a46378-e698-4839-88a8-f7d96b4cac9b" />
