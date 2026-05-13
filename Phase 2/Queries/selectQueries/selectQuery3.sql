@@ -1,8 +1,9 @@
+-- Identify the category with the highest total quantity of products supplied in each region.
 SELECT DISTINCT ON (c.region)
     c.region,
     p.category,
     SUM(i.quantity) AS total_quantity_in_region
-FROM CITY c
+FROM CITY c 
 JOIN WAREHOUSE w ON c.city_name = w.city_name
 JOIN INVENTORY i ON w.warehouse_id = i.warehouse_id
 JOIN PRODUCT p ON i.product_id = p.product_id

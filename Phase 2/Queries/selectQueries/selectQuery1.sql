@@ -1,3 +1,4 @@
+-- Calculate unique products supplied and total deliveries recorded for each supplier.
 SELECT 
     s.supplier_name,
     s.contact_person,

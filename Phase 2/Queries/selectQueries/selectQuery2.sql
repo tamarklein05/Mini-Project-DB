@@ -1,3 +1,4 @@
+-- Find products that have not been supplied in the last year.
 SELECT 
     p.product_name,
     p.category,
