@@ -218,24 +218,24 @@ This query returns the top-selling category per region based on total inventory 
 
 
 #### Select Query 4
-This query compares product categories by price and returns the categories whose average price is above the overall product average. Version 1 is more efficient because it uses a direct aggregate subquery, while version 2 is more verbose and performs extra aggregation steps to reach the same result.
+This query compares product categories by price and returns categories whose average price is above the overall average. Version 1 is more efficient because it calculates all aggregates in a single GROUP BY operation, while the alternative version repeatedly scans the PRODUCT table using correlated subqueries for each category.
 
 ##### Photo of the query:  
 ##### version 1:
 <img width="536" height="225" alt="select4_1" src="https://github.com/user-attachments/assets/b2f6972e-89b6-4781-980e-6e0b8ee4a2f9" />
 
 ##### version 2:
-<img width="472" height="350" alt="select4_2" src="https://github.com/user-attachments/assets/b3789f4f-19c3-487e-8950-957df4c7739e" />
+<img width="701" height="556" alt="select4_2" src="https://github.com/user-attachments/assets/eb6aae4e-fc13-4c9a-aeb8-da942bffff52" />
 
 ##### Photo of executing the query:  
 ##### version 1:
 <img width="652" height="746" alt="execselect4_1" src="https://github.com/user-attachments/assets/4b567ab8-42a5-4af1-afa9-71cf6f5c4510" />
 
 ##### version 2:
-<img width="656" height="750" alt="execselect4_2" src="https://github.com/user-attachments/assets/902f527c-7ed8-4648-89bc-5c9ea3c43140" />
+<img width="746" height="707" alt="execselect4_2" src="https://github.com/user-attachments/assets/f2ab1358-b695-48c8-87c3-8ba99daf8b79" />
 
 ##### Photo of the results of the query: 
-<img width="641" height="113" alt="resultselect4" src="https://github.com/user-attachments/assets/7d16e27c-8738-48ca-8f87-d80dc1862477" />
+<img width="635" height="113" alt="resultselect4" src="https://github.com/user-attachments/assets/795dc77d-12e0-4486-8bc5-71aea756a538" />
 
 
 #### Select Query 5
