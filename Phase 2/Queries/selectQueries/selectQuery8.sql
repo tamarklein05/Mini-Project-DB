@@ -1,3 +1,4 @@
+-- Return for each branch the most recently hired employee, and the number of days since they were hired.
 SELECT b.branch_id, b.branch_address,
        e.first_name || ' ' || e.last_name AS employee_name,
        e.hire_date,

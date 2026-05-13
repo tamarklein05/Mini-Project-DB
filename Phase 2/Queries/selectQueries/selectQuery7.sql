@@ -1,3 +1,4 @@
+-- Find the number of employees hired each year for each branch.
 SELECT 
     b.branch_id,
     b.city_name,

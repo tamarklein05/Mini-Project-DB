@@ -1,3 +1,4 @@
+-- Find all products that have been delivered at least once in the current year and their total units in stock.
 SELECT 
     p.product_name,
     p.category,

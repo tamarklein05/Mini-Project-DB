@@ -1,3 +1,4 @@
+-- Find all shipping companies that cover at least 2 regions.
 SELECT 
     company_name,
     company_phone,
