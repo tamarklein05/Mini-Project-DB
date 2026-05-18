@@ -12,6 +12,7 @@ ORDER BY avg_price DESC;
 
 SELECT DISTINCT
     p1.category,
+    
     (SELECT COUNT(*)
      FROM PRODUCT p2
      WHERE p2.category = p1.category) AS product_count,
