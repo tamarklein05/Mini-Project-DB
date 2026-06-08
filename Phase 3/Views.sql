@@ -39,7 +39,7 @@ CREATE VIEW Shipment_Tracking AS
 SELECT
     s.shipment_id,
     s.tracking_number,
-    s.shipment_status,
+    s.status,
     s.expected_arrival_date,
     s.actual_arrival_date,
     b.branch_name,

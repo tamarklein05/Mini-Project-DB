@@ -14,6 +14,7 @@
 - [Data](#data)  
 - [Backup](#backup)  
 - [Phase 2: Queries](#phase-2-queries)  
+- [Phase 3: Integration & Views](#phase-3-Integration-&-Views)
 
 ---
 
@@ -420,3 +421,413 @@ Adding an index on warehouse_id allows the database to efficiently locate only t
 
 ##### After adding the index
 <img width="447" height="751" alt="afterindex3" src="https://github.com/user-attachments/assets/1153fa15-72ce-4402-ac86-993c61e050f6" />
+
+
+## Phase 3: Integration & Views  
+
+## ERD From Backup
+![alt text](Phase3_ERD.png)
+
+## DSD From Backup
+![alt text](Phase3_DSD.png)
+
+## Combined ERD  
+![alt text](CombinedERD.png) 
+
+## Combined DSD  
+![alt text](CombinedDSD.png)
+
+# Decision Log
+
+## Overview
+
+This section explains the design decisions made during the schema integration between our team's database and the external team's database. The goal was to merge both schemas into a single unified PostgreSQL database without losing existing data or breaking referential integrity.
+
+---
+
+## 1. Table Renames
+
+Two tables were renamed to match the external team's naming conventions:
+
+- `shippingcompany` → `shipping_company`
+- `suppliesbranch` → `branch_warehouse`
+
+The external team's restore scripts reference these exact names. Renaming our tables, rather than creating aliases or views, ensures that PostgreSQL restores their data into the existing tables and avoids creating duplicate structures.
+
+---
+
+## 2. Primary Key Strategy on `city`
+
+The `city` table's primary key was changed from a single-column primary key on `city_name` to a composite primary key on:
+
+```sql
+(city_name, city_id)
+```
+
+Additionally, a separate unique constraint was added on:
+
+```sql
+city_id
+```
+
+### Rationale
+
+The external schema identifies cities using an integer `city_id`, while our schema originally used `city_name` as a natural key.
+
+To support both approaches:
+
+1. A new `city_id` column was added.
+2. Existing cities were assigned IDs using `ROW_NUMBER()` ordered by `city_name`.
+3. Foreign keys from `branch`, `employee`, and `warehouse` were temporarily dropped.
+4. The primary key was replaced.
+5. New `city_id` foreign key columns were added to dependent tables.
+6. A `UNIQUE(city_id)` constraint was added so other tables can reference `city_id` independently.
+
+This approach preserves compatibility with both schemas.
+
+---
+
+## 3. Column Renames
+
+Several columns were renamed to match the external team's schema so that their `INSERT` statements would work without modification.
+
+| Table | Old Name | New Name |
+|---------|---------|---------|
+| employee | employee_phone | phone |
+| employee | employee_email | email |
+| shipping_company | company_id | shipping_company_id |
+| shipping_company | company_name | shipping_company_name |
+| shipping_company | company_phone | contact_phone |
+| shipping_company | company_email | email |
+| supplier | supplier_name | company_name |
+
+---
+
+## 4. Adding Columns from the External Schema
+
+Rather than maintaining parallel table structures, the integrated schema incorporates columns from both teams.
+
+All newly added columns were initially created as nullable to preserve existing data and avoid migration failures.
+
+### Added Columns
+
+#### city
+
+- `country`
+
+#### product
+
+- `sku`
+- `barcode`
+- `description`
+- `weight`
+- `status`
+- `category_id`
+
+#### branch
+
+- `branch_name`
+- `work_id`
+- `city_id`
+
+#### employee
+
+- `status`
+- `salary`
+- `hours_work`
+- `city_id`
+- `work_id`
+
+#### warehouse
+
+- `work_id`
+- `city_id`
+
+#### inventory
+
+- `last_update`
+
+#### shipping_company
+
+- `contract_number`
+- `vehicle_type`
+- `status`
+
+#### supplier
+
+- `tax_id`
+- `payment_terms`
+- `website`
+- `status`
+- `city_id`
+
+#### branch_warehouse
+
+- `delivery_days`
+- `is_primary`
+
+---
+
+## 5. Constraint Relaxation
+
+Several `NOT NULL`, `UNIQUE`, and `CHECK` constraints were removed or relaxed across the schema.
+
+### Rationale
+
+The external team's data does not necessarily satisfy all constraints originally defined in our schema.
+
+Potential conflicts include:
+
+- Duplicate phone numbers
+- Duplicate email addresses
+- Missing values in previously mandatory columns
+- Different business rules for numeric limits and dates
+
+Examples of affected constraints include:
+
+- `UNIQUE(phone)`
+- `UNIQUE(email)`
+- `CHECK(price > 0)`
+- `CHECK(capacity > 0)`
+- Date validation constraints
+
+Relaxing these constraints ensured a successful restore of both datasets. Data quality rules can be reviewed and reintroduced after integration if desired.
+
+---
+
+## 6. Type Conversions
+
+Several columns required datatype changes to maintain compatibility between schemas.
+
+| Table | Column | Conversion |
+|---------|---------|---------|
+| product | category | ENUM → VARCHAR(50) |
+| warehouse | capacity | INTEGER → NUMERIC(10,0) |
+| shipping_company | contact_phone | VARCHAR → NUMERIC(10,0) |
+| supplier | phone | VARCHAR → NUMERIC(10,0) |
+
+### Rationale
+
+- ENUM values are restrictive and may reject category values used by the external team.
+- Numeric types were required where the external schema stored values as numbers rather than strings.
+
+---
+
+## 7. Inventory Primary Key Reset
+
+The `inventory` table's primary key was dropped and regenerated.
+
+### Process
+
+1. Existing IDs were reassigned using:
+
+```sql
+ROW_NUMBER() OVER (ORDER BY ctid)
+```
+
+2. A new sequence was created:
+
+```sql
+inventory_id_seq
+```
+
+3. The foreign key from `supplies` to `inventory` was temporarily removed and later restored.
+
+### Rationale
+
+The external schema uses a surrogate-key approach that conflicted with the original implementation. Rebuilding the IDs produced a clean, contiguous key space while preserving all records.
+
+---
+
+## 8. ID Offset Strategy
+
+To prevent primary key collisions during restoration, all existing IDs in our dataset were shifted upward.
+
+### Offsets Applied
+
+| Entity Type | Offset |
+|------------|---------|
+| Most tables | +500 |
+| Product IDs | +20000 |
+
+### Process
+
+Foreign key enforcement was temporarily bypassed using:
+
+```sql
+SET session_replication_role = replica;
+```
+
+This allowed parent and child IDs to be updated without intermediate FK violations.
+
+### Rationale
+
+Both databases generated IDs beginning at 1. Without offsets, inserting the external team's data would result in duplicate key errors.
+
+The offset strategy reserves:
+
+- IDs `1–500` for the external team
+- IDs `501+` for our data
+
+and
+
+- IDs `1–20000` for external products
+- IDs `20001+` for our products
+
+This guarantees collision-free restoration.
+
+---
+
+## 9. branch_warehouse Primary Key Fix
+
+The junction table primary key was redefined as:
+
+```sql
+(warehouse_id, branch_id)
+```
+
+### Rationale
+
+The previous primary key structure was incompatible with the external schema and did not properly model the many-to-many relationship.
+
+Using a composite primary key:
+
+- Prevents duplicate branch–warehouse relationships
+- Aligns with standard junction-table design
+- Matches the expectations of the external schema
+
+---
+
+# Views and Queries Documentation
+
+---
+
+# View 1: Inventory_Management
+
+## View Description
+
+The `Inventory_Management` view provides a consolidated overview of products, inventory levels, and warehouse information. It combines data from the `Product`, `Inventory`, and `Warehouse` tables, allowing inventory managers to monitor stock quantities, warehouse locations, storage capacity, and product details in a single view.
+
+### Output
+
+**Screenshot of execution:**
+
+![alt text](image.png)
+
+---
+
+## Query 1: Products with Low Stock Margin
+
+### Description
+
+This query shows the 10 products that are closest to their minimum stock level. This helps identify items that may soon require restocking.
+
+### Query Code
+
+```sql
+SELECT
+    product_name,
+    quantity,
+    min_quantity,
+    warehouse_name,
+    (quantity - min_quantity) AS stock_margin
+FROM Inventory_Management
+ORDER BY stock_margin ASC
+LIMIT 10;
+```
+
+### Output
+
+**Screenshot of execution:**
+
+![alt text](image-2.png)
+---
+
+## Query 2: Total Inventory per Warehouse
+
+### Description
+
+This query calculates the total number of items stored in each warehouse by summing inventory quantities. The results are sorted from the warehouse with the highest inventory volume to the lowest.
+
+### Query Code
+
+```sql
+SELECT
+    warehouse_name,
+    SUM(quantity) AS total_items
+FROM Inventory_Management
+GROUP BY warehouse_name
+ORDER BY total_items DESC;
+```
+
+### Output
+
+**Screenshot of execution:**
+
+![alt text](image-1.png)
+---
+
+# View 2: Shipment_Tracking
+
+## View Description
+
+The `Shipment_Tracking` view provides a complete overview of shipment operations by combining shipment details with branch, warehouse, and shipping company information. It allows tracking of shipment status, expected and actual arrival dates, and transportation details.
+
+### Output
+
+**Screenshot of execution:**
+
+![alt text](image-3.png)
+---
+
+## Query 1: Delayed Shipments
+
+### Description
+
+This query retrieves shipments whose actual arrival date is later than the expected arrival date. It helps identify delivery delays and monitor logistics performance.
+
+### Query Code
+
+```sql
+SELECT
+    shipment_id,
+    tracking_number,
+    branch_name,
+    warehouse_name,
+    shipping_company_name,
+    expected_arrival_date,
+    actual_arrival_date
+FROM Shipment_Tracking
+WHERE actual_arrival_date > expected_arrival_date;
+```
+
+### Output
+
+**Screenshot of execution:**
+
+![alt text](image-4.png)
+---
+
+## Query 2: Shipments per Shipping Company
+
+### Description
+
+This query counts the number of shipments handled by each shipping company. The results are ordered from the company handling the most shipments to the one handling the fewest.
+
+### Query Code
+
+```sql
+SELECT
+    shipping_company_name,
+    COUNT(*) AS shipments_count
+FROM Shipment_Tracking
+GROUP BY shipping_company_name
+ORDER BY shipments_count DESC;
+```
+
+### Output
+
+**Screenshot of execution:**
+
+![alt text](image-5.png)
+---
