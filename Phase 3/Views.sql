@@ -23,9 +23,11 @@ SELECT
     product_name,
     quantity,
     min_quantity,
-    warehouse_name
+    warehouse_name,
+    (quantity - min_quantity) AS stock_margin
 FROM Inventory_Management
-WHERE quantity < min_quantity;
+ORDER BY stock_margin ASC
+LIMIT 10;
 
 SELECT
     warehouse_name,
