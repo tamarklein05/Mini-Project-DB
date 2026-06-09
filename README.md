@@ -426,16 +426,16 @@ Adding an index on warehouse_id allows the database to efficiently locate only t
 ## Phase 3: Integration & Views  
 
 ## ERD From Backup
-![alt text](Phase3_ERD.png)
+<img width="4512" height="1797" alt="Phase3_ERD" src="https://github.com/user-attachments/assets/9c57449c-f5b5-43d3-96f4-648e08dd2409" />
 
 ## DSD From Backup
-![alt text](Phase3_DSD.png)
+<img width="2425" height="1782" alt="Phase3_DSD" src="https://github.com/user-attachments/assets/843fb4a4-2cb1-495b-bbc7-6ed611b27b3e" />
 
 ## Combined ERD  
-![alt text](CombinedERD.png) 
+<img width="4512" height="1797" alt="CombinedERD" src="https://github.com/user-attachments/assets/377cd060-23f7-45d3-a9a0-b5ded28d0e97" />
 
 ## Combined DSD  
-![alt text](CombinedDSD.png)
+<img width="3865" height="2203" alt="CombinedDSD" src="https://github.com/user-attachments/assets/dfb7f904-a346-4362-8ee8-423d685ba6fc" />
 
 # Decision Log
 
@@ -712,7 +712,7 @@ The `Inventory_Management` view provides a consolidated overview of products, in
 
 **Screenshot of execution:**
 
-![alt text](image.png)
+<img width="1495" height="707" alt="צילום מסך 2026-06-09 104006" src="https://github.com/user-attachments/assets/a6f8b52c-51a4-4316-9bde-3c58217cff55" />
 
 ---
 
@@ -740,7 +740,8 @@ LIMIT 10;
 
 **Screenshot of execution:**
 
-![alt text](image-2.png)
+<img width="952" height="287" alt="image-2" src="https://github.com/user-attachments/assets/cb903501-1a1e-4519-b227-7bb774353c26" />
+
 ---
 
 ## Query 2: Total Inventory per Warehouse
@@ -764,7 +765,8 @@ ORDER BY total_items DESC;
 
 **Screenshot of execution:**
 
-![alt text](image-1.png)
+<img width="356" height="285" alt="image-1" src="https://github.com/user-attachments/assets/9f4ced22-d8fe-417f-b618-8bca11fb9f38" />
+
 ---
 
 # View 2: Shipment_Tracking
@@ -777,7 +779,8 @@ The `Shipment_Tracking` view provides a complete overview of shipment operations
 
 **Screenshot of execution:**
 
-![alt text](image-3.png)
+<img width="1492" height="706" alt="צילום מסך 2026-06-09 104424" src="https://github.com/user-attachments/assets/243c7246-45e4-4f1a-83e1-6d007c38976c" />
+
 ---
 
 ## Query 1: Delayed Shipments
@@ -805,7 +808,8 @@ WHERE actual_arrival_date > expected_arrival_date;
 
 **Screenshot of execution:**
 
-![alt text](image-4.png)
+<img width="1239" height="284" alt="image-4" src="https://github.com/user-attachments/assets/7653911d-696a-4ef0-9f1a-a6c8b45f93f2" />
+
 ---
 
 ## Query 2: Shipments per Shipping Company
@@ -829,5 +833,6 @@ ORDER BY shipments_count DESC;
 
 **Screenshot of execution:**
 
-![alt text](image-5.png)
+<img width="404" height="283" alt="image-5" src="https://github.com/user-attachments/assets/71472d5e-8283-4e96-9541-18a1f39f512b" />
+
 ---
