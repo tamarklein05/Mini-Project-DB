@@ -432,7 +432,7 @@ Adding an index on warehouse_id allows the database to efficiently locate only t
 <img width="2425" height="1782" alt="Phase3_DSD" src="https://github.com/user-attachments/assets/843fb4a4-2cb1-495b-bbc7-6ed611b27b3e" />
 
 ## Combined ERD  
-<img width="4512" height="1797" alt="CombinedERD" src="https://github.com/user-attachments/assets/377cd060-23f7-45d3-a9a0-b5ded28d0e97" />
+<img width="6048" height="2493" alt="CombinedERD" src="https://github.com/user-attachments/assets/9401e1e5-e9bc-4756-8ea9-7a8918952c9e" />
 
 ## Combined DSD  
 <img width="3865" height="2203" alt="CombinedDSD" src="https://github.com/user-attachments/assets/dfb7f904-a346-4362-8ee8-423d685ba6fc" />
