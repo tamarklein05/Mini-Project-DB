@@ -1,119 +1,56 @@
 -- ============================================================
--- פונקציה 2: get_branch_performance_report
--- מחזירה Ref Cursor עם דוח ביצועים לכל הסניפים:
--- מספר עובדים, ממוצע שכר, שם מנהל, עלות שכר כוללת
--- כולל: Ref Cursor, cursor משתנה, לולאות, רשומות, חריגות
+-- Function: get_products_by_category
+-- Returns a ref cursor of all products in a given category,
+-- joined with their inventory quantity and stock status.
+-- Demonstrates: parameter, ref cursor, SELECT INTO branching,
+--               LEFT JOIN, CASE expression, exception.
 -- ============================================================
- 
-CREATE OR REPLACE FUNCTION get_branch_performance_report()
-RETURNS refcursor
+
+CREATE OR REPLACE FUNCTION get_products_by_category(p_category VARCHAR)
+RETURNS REFCURSOR
 LANGUAGE plpgsql
 AS $$
 DECLARE
-    v_ref_cursor   refcursor := 'branch_performance_cursor';
- 
-    -- cursor מפורש לעבור על סניפים
-    v_branch_cursor CURSOR FOR
-        SELECT branch_id, branch_name, city_name
-        FROM branch
-        ORDER BY branch_name;
- 
-    v_branch_rec    RECORD;
-    v_manager_name  VARCHAR(100);
-    v_emp_count     INT;
-    v_avg_salary    NUMERIC;
-    v_total_salary  NUMERIC;
-    v_max_salary    NUMERIC;
-    v_min_salary    NUMERIC;
- 
-    -- טבלה זמנית לאחסון תוצאות
-    v_report_table  VARCHAR := 'temp_branch_report_' || pg_backend_pid();
+    ref       REFCURSOR := 'products_by_category_cursor';
+    v_count   INT;
 BEGIN
-    -- יצירת טבלה זמנית לאחסון תוצאות הדוח
-    EXECUTE format('
-        CREATE TEMP TABLE IF NOT EXISTS %I (
-            branch_id       INT,
-            branch_name     VARCHAR(100),
-            city_name       VARCHAR(100),
-            manager_name    VARCHAR(100),
-            employee_count  INT,
-            avg_salary      NUMERIC(10,2),
-            min_salary      NUMERIC(10,2),
-            max_salary      NUMERIC(10,2),
-            total_salary    NUMERIC(10,2),
-            performance_rank VARCHAR(20)
-        ) ON COMMIT DROP
-    ', v_report_table);
- 
-    -- מעבר על כל הסניפים
-    OPEN v_branch_cursor;
-    LOOP
-        FETCH v_branch_cursor INTO v_branch_rec;
-        EXIT WHEN NOT FOUND;
- 
-        -- מציאת שם המנהל (עובד שמנהל את הסניף)
-        SELECT e.first_name || ' ' || e.last_name
-        INTO v_manager_name
-        FROM employee e
-        WHERE e.employee_id = (
-            SELECT w.employee_id
-            FROM work_at w
-            WHERE w.branch_id = v_branch_rec.branch_id
-              AND w.is_primary = TRUE
-            LIMIT 1
-        );
- 
-        IF v_manager_name IS NULL THEN
-            v_manager_name := 'לא הוקצה מנהל';
-        END IF;
- 
-        -- חישוב נתוני שכר לסניף
-        SELECT
-            COUNT(e.employee_id),
-            COALESCE(AVG(e.salary), 0),
-            COALESCE(MIN(e.salary), 0),
-            COALESCE(MAX(e.salary), 0),
-            COALESCE(SUM(e.salary), 0)
-        INTO v_emp_count, v_avg_salary, v_min_salary, v_max_salary, v_total_salary
-        FROM employee e
-        JOIN work_at w ON e.employee_id = w.employee_id
-        WHERE w.branch_id = v_branch_rec.branch_id;
- 
-        -- הכנסת השורה לטבלה הזמנית
-        EXECUTE format('
-            INSERT INTO %I VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9,
+    -- Check that at least one product exists in this category
+    SELECT COUNT(*) INTO v_count
+    FROM product
+    WHERE LOWER(category) = LOWER(p_category);
+
+    IF v_count = 0 THEN
+        RAISE EXCEPTION 'No products found in category "%".', p_category;
+    END IF;
+
+    RAISE NOTICE 'Found % product(s) in category "%".', v_count, p_category;
+
+    -- Open the ref cursor
+    OPEN ref FOR
+        SELECT  p.product_id,
+                p.product_name,
+                p.category,
+                p.price,
+                p.sku,
+                p.status,
+                i.quantity,
+                i.min_quantity,
+                i.shelf_location,
                 CASE
-                    WHEN $5 >= 10 AND $6 >= 8000  THEN ''מצוין''
-                    WHEN $5 >= 5  AND $6 >= 6000  THEN ''טוב''
-                    WHEN $5 >= 2  AND $6 >= 4000  THEN ''בינוני''
-                    ELSE                               ''נמוך''
-                END
-            )
-        ', v_report_table)
-        USING
-            v_branch_rec.branch_id,
-            v_branch_rec.branch_name,
-            v_branch_rec.city_name,
-            v_manager_name,
-            v_emp_count,
-            v_avg_salary,
-            v_min_salary,
-            v_max_salary,
-            v_total_salary;
- 
-    END LOOP;
-    CLOSE v_branch_cursor;
- 
-    -- פתיחת Ref Cursor על הטבלה הזמנית
-    OPEN v_ref_cursor FOR
-        EXECUTE format('
-            SELECT * FROM %I ORDER BY total_salary DESC
-        ', v_report_table);
- 
-    RETURN v_ref_cursor;
- 
+                    WHEN i.quantity IS NULL     THEN 'not in inventory'
+                    WHEN i.quantity = 0         THEN 'out of stock'
+                    WHEN i.quantity < i.min_quantity THEN 'low stock'
+                    ELSE                             'in stock'
+                END AS stock_status
+        FROM    product p
+        LEFT JOIN inventory i ON i.product_id = p.product_id
+        WHERE   LOWER(p.category) = LOWER(p_category)
+        ORDER BY p.product_name;
+
+    RETURN ref;
+
 EXCEPTION
     WHEN OTHERS THEN
-        RAISE EXCEPTION 'שגיאה ביצירת דוח ביצועי סניפים: %', SQLERRM;
+        RAISE EXCEPTION 'get_products_by_category failed: %', SQLERRM;
 END;
 $$;
