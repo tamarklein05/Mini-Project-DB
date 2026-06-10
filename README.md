@@ -1,5 +1,5 @@
 # Footwear Supply Chain Database  
-*Tamar Klein 327720512*
+*Tamar Klein 327720512*  
 *Chaya Azmon 327704482*
 
 ---
@@ -836,3 +836,4 @@ ORDER BY shipments_count DESC;
 <img width="404" height="283" alt="image-5" src="https://github.com/user-attachments/assets/71472d5e-8283-4e96-9541-18a1f39f512b" />
 
 ---
+ 
