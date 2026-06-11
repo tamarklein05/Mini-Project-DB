@@ -1,3 +1,8 @@
+/* =========================================================
+   VIEW: Inventory_Management
+   Combines product, inventory, and warehouse information
+   into a single view for inventory monitoring and analysis.
+========================================================= */
 CREATE VIEW Inventory_Management AS
 SELECT
     p.product_id,
@@ -19,6 +24,7 @@ JOIN Warehouse w
     ON i.warehouse_id = w.warehouse_id;
 
 
+/* Products with the lowest stock margin */
 SELECT
     product_name,
     quantity,
@@ -29,6 +35,7 @@ FROM Inventory_Management
 ORDER BY stock_margin ASC
 LIMIT 10;
 
+/* Total inventory quantity per warehouse */
 SELECT
     warehouse_name,
     SUM(quantity) AS total_items
@@ -36,7 +43,11 @@ FROM Inventory_Management
 GROUP BY warehouse_name
 ORDER BY total_items DESC;
 
-
+/* =========================================================
+   VIEW: Shipment_Tracking
+   Combines shipment, branch, warehouse, and shipping
+   company information for shipment tracking and reporting.
+========================================================= */
 CREATE VIEW Shipment_Tracking AS
 SELECT
     s.shipment_id,
@@ -56,6 +67,7 @@ JOIN Warehouse w
 JOIN Shipping_Company sc
     ON s.shipping_company_id = sc.shipping_company_id;
 
+/* Delayed shipments */
 SELECT
     shipment_id,
     tracking_number,
@@ -67,6 +79,7 @@ SELECT
 FROM Shipment_Tracking
 WHERE actual_arrival_date > expected_arrival_date;
 
+/* Number of shipments handled by each shipping company */
 SELECT
     shipping_company_name,
     COUNT(*) AS shipments_count
