@@ -14,7 +14,8 @@
 - [Data](#data)  
 - [Backup](#backup)  
 - [Phase 2: Queries](#phase-2-queries)  
-- [Phase 3: Integration & Views](#phase-3-Integration-&-Views)
+- [Phase 3: Integration & Views](#phase-3-integration--views)
+- [Phase 4: PL/pgSQL](#phase-4-plpgsql)
 
 ---
 
@@ -837,3 +838,825 @@ ORDER BY shipments_count DESC;
 
 ---
  
+## Phase 4: PL/pgSQL
+
+## Database Adjustments for Step 4
+
+### Description
+
+To support the PL/pgSQL programs developed in Step 4, several modifications were made to the database schema.
+
+These changes were required to enable shipment status tracking, workflow validation, and audit logging within the implemented functions and procedures.
+
+### Added `notes` Column to `shipment`
+
+```sql
+ALTER TABLE shipment
+    ADD COLUMN IF NOT EXISTS notes TEXT;
+```
+
+The `notes` column was added to the `shipment` table to support audit logging.
+
+The `update_shipment_status` procedure appends a timestamped log entry whenever a shipment status changes. This allows the system to keep a history of status updates and optional operator comments directly within the shipment record.
+
+---
+
+### Added `shipment_status_transitions` Table
+
+```sql
+CREATE TABLE shipment_status_transitions (
+    from_status VARCHAR(50),
+    to_status   VARCHAR(50),
+    PRIMARY KEY (from_status, to_status)
+);
+```
+
+This table defines the valid shipment status transitions that are allowed by the business workflow.
+
+Instead of hard-coding status rules inside the procedure, the workflow rules are stored in a dedicated table. This makes the system more flexible and easier to maintain.
+
+---
+
+### Workflow Rules
+
+```sql
+INSERT INTO shipment_status_transitions VALUES
+('pending',    'shipped'),
+
+('shipped',    'in_transit'),
+('shipped',    'delayed'),
+
+('in_transit', 'delivered'),
+('in_transit', 'delayed'),
+
+('delayed',    'in_transit');
+```
+
+The inserted records define the allowed status transitions:
+
+| Current Status | Allowed Next Status |
+|---------------|---------------------|
+| pending | shipped |
+| shipped | in_transit |
+| shipped | delayed |
+| in_transit | delivered |
+| in_transit | delayed |
+| delayed | in_transit |
+
+These workflow rules are used by the `update_shipment_status` procedure to validate every status change before updating a shipment.
+
+If a requested transition does not appear in this table, the procedure raises an exception and prevents the update.
+
+---
+
+### Purpose
+
+These schema modifications were introduced specifically to support:
+
+- `get_shipments_by_status()` function
+- `update_shipment_status()` procedure
+- Main Program 1
+
+The additions enable workflow validation, status transition control, and shipment audit logging while preserving data integrity.
+
+## Functions
+
+## Function 1: get_shipments_by_status
+
+### Description
+
+The `get_shipments_by_status` function retrieves all shipments that match a given shipment status and returns them through a reference cursor (`REFCURSOR`).
+
+The function first checks whether shipments with the requested status exist in the database. It then displays an informative message indicating the number of matching shipments found. Finally, it opens a cursor containing the shipment details together with information about the associated shipping company.
+
+This function demonstrates the use of:
+
+- Input parameters
+- REF CURSOR
+- Conditional branching (`IF`)
+- Data validation
+- Exception handling
+- Join operations between tables
+
+---
+
+### Code
+
+```sql
+CREATE OR REPLACE FUNCTION get_shipments_by_status(p_status VARCHAR)
+RETURNS REFCURSOR
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    ref         REFCURSOR := 'shipments_by_status_cursor';
+    v_count     INT;
+BEGIN
+    -- Check that at least one shipment exists with this status
+    SELECT COUNT(*) INTO v_count
+    FROM shipment
+    WHERE status = p_status;
+
+    IF v_count = 0 THEN
+        RAISE NOTICE 'No shipments found with status "%".', p_status;
+    ELSE
+        RAISE NOTICE 'Found % shipment(s) with status "%".', v_count, p_status;
+    END IF;
+
+    -- Open the ref cursor with the result set
+    OPEN ref FOR
+        SELECT
+            s.shipment_id,
+            s.status,
+            s.tracking_number,
+            s.expected_arrival_date,
+            s.actual_arrival_date,
+            s.notes,
+            sc.shipping_company_name,
+            sc.contact_phone,
+            sc.vehicle_type
+        FROM shipment s
+        LEFT JOIN shipping_company sc ON sc.shipping_company_id = s.shipping_company_id
+        WHERE s.status = p_status
+        ORDER BY s.expected_arrival_date;
+
+    RETURN ref;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        RAISE EXCEPTION 'get_shipments_by_status failed: %', SQLERRM;
+END;
+$$;
+```
+
+---
+
+### Output  
+
+**Screenshot of execution:** 
+
+<img width="1076" height="670" alt="function1" src="https://github.com/user-attachments/assets/50c85b6a-2c90-4dfb-96ff-b4ee139fa86d" />
+
+---
+
+## Function 2: get_shipments_by_company
+
+### Description
+
+The `get_shipments_by_company` function retrieves all shipments associated with a specific shipping company and returns them through a reference cursor (`REFCURSOR`).
+
+The function first verifies that the shipping company exists in the database. It then checks whether any shipments are associated with that company. If no company is found or if the company has no shipments, an exception is raised.
+
+For each shipment, the function returns shipment details along with a user-friendly status label generated using a `CASE` expression.
+
+This function demonstrates:
+
+- Input parameters
+- REF CURSOR
+- `SELECT INTO`
+- Conditional branching (`IF`)
+- `CASE` expression
+- Exception handling
+- Join operations between tables
+
+---
+
+### Code
+
+```sql
+CREATE OR REPLACE FUNCTION get_shipments_by_company(p_company_id INT)
+RETURNS REFCURSOR
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    ref           REFCURSOR := 'shipments_by_company_cursor';
+    v_count       INT;
+    v_company_nm  VARCHAR;
+BEGIN
+    -- Check company exists
+    SELECT shipping_company_name INTO v_company_nm
+    FROM shipping_company
+    WHERE shipping_company_id = p_company_id;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Shipping company with id % does not exist.', p_company_id;
+    END IF;
+
+    -- Count shipments for this company
+    SELECT COUNT(*) INTO v_count
+    FROM shipment
+    WHERE shipping_company_id = p_company_id;
+
+    IF v_count = 0 THEN
+        RAISE EXCEPTION 'No shipments found for company "%".', v_company_nm;
+    END IF;
+
+    RAISE NOTICE 'Found % shipment(s) for company "%".', v_count, v_company_nm;
+
+    OPEN ref FOR
+        SELECT  s.shipment_id,
+                s.status,
+                s.tracking_number,
+                s.expected_arrival_date,
+                s.actual_arrival_date,
+                sc.shipping_company_name,
+                CASE
+                    WHEN s.status = 'delivered'  THEN 'completed'
+                    WHEN s.status = 'in_transit' THEN 'on the way'
+                    WHEN s.status = 'pending'    THEN 'waiting'
+                    ELSE                              'cancelled'
+                END AS status_label
+        FROM shipment s
+        JOIN shipping_company sc
+             ON sc.shipping_company_id = s.shipping_company_id
+        WHERE s.shipping_company_id = p_company_id
+        ORDER BY s.expected_arrival_date;
+
+    RETURN ref;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        RAISE EXCEPTION 'get_shipments_by_company failed: %', SQLERRM;
+END;
+$$;
+```
+
+---
+
+### Output  
+
+**Screenshot of execution:** 
+
+<img width="1082" height="675" alt="function2" src="https://github.com/user-attachments/assets/fd1d3f40-cd72-4eab-9b3a-6a5ac0906b60" />
+
+---
+
+## Procedures
+
+## Procedure 1: update_shipment_status
+
+### Description
+
+The `update_shipment_status` procedure updates the status of a shipment while enforcing predefined workflow rules stored in the `shipment_status_transitions` table.
+
+The procedure first verifies that the shipment exists and then checks whether the requested status transition is allowed. If the transition is valid, the shipment status is updated. When a shipment is marked as `delivered`, the procedure automatically sets the actual arrival date.
+
+Additionally, an audit log entry containing the timestamp and status change information is appended to the shipment notes. An optional operator note can also be recorded.
+
+This procedure demonstrates:
+
+- Input parameters
+- Record variables (`RECORD`)
+- Conditional branching (`IF`)
+- DML operations (`UPDATE`)
+- Workflow validation
+- Audit logging
+- Exception handling
+
+---
+
+### Code
+
+```sql
+CREATE OR REPLACE PROCEDURE update_shipment_status(
+    p_shipment_id   INT,
+    p_new_status    VARCHAR(50),
+    p_operator_note VARCHAR(255) DEFAULT NULL
+)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_shipment   RECORD;
+    v_allowed    INT;
+    v_note_text  TEXT;
+BEGIN
+    -- Fetch and lock the shipment row
+    SELECT shipment_id, status, notes, expected_arrival_date
+    INTO v_shipment
+    FROM shipment
+    WHERE shipment_id = p_shipment_id
+    FOR UPDATE;
+
+    -- Validate that shipment exists
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Shipment % not found', p_shipment_id;
+    END IF;
+
+    -- Check if the status transition is allowed by workflow rules
+    SELECT COUNT(*)
+    INTO v_allowed
+    FROM shipment_status_transitions
+    WHERE from_status = v_shipment.status
+      AND to_status   = p_new_status;
+
+    -- Reject invalid status transitions
+    IF v_allowed = 0 THEN
+        RAISE EXCEPTION
+            'Invalid status transition: % → %',
+            v_shipment.status,
+            p_new_status;
+    END IF;
+
+    -- Build audit log entry
+    v_note_text := format(
+        '[%s] Status changed: %s → %s.',
+        NOW()::TEXT,
+        v_shipment.status,
+        p_new_status
+    );
+
+    -- Append optional operator note
+    IF p_operator_note IS NOT NULL THEN
+        v_note_text := v_note_text || ' Note: ' || p_operator_note;
+    END IF;
+
+    -- Apply update to shipment
+    UPDATE shipment
+    SET status = p_new_status,
+        actual_arrival_date = CASE
+            WHEN p_new_status = 'delivered'
+            THEN CURRENT_DATE
+            ELSE actual_arrival_date
+        END,
+        notes = COALESCE(notes || E'\n', '') || v_note_text
+    WHERE shipment_id = p_shipment_id;
+
+    -- Success message
+    RAISE NOTICE 'Shipment % updated: % → %',
+        p_shipment_id,
+        v_shipment.status,
+        p_new_status;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        RAISE EXCEPTION 'update_shipment_status failed: %', SQLERRM;
+END;
+$$;
+```
+
+---
+
+### Output
+
+#### Before execution: 
+
+Before executing the procedure, all displayed shipments were in the pending status.
+
+<img width="1495" height="315" alt="beforeproc1" src="https://github.com/user-attachments/assets/2807b8c6-bae1-4424-b1d8-841dd83adb9a" />
+
+
+#### After execution:
+
+As shown in the screenshot, the shipment status successfully changed to in_transit after the procedure was executed.
+
+<img width="1490" height="308" alt="afterproc1" src="https://github.com/user-attachments/assets/d7a38490-2c5b-4f6a-8491-2cf6e59d8d83" />
+
+---
+
+## Procedure 2: reassign_shipments
+
+### Description
+
+The `reassign_shipments` procedure transfers all pending shipments from one shipping company to another.
+
+The procedure first validates that both shipping companies exist, verifies that the target company is active, and ensures that the source and target companies are different. It then iterates through all pending shipments assigned to the source company and reassigns them to the target company.
+
+During the reassignment process, each shipment is automatically updated to the `in_transit` status. The procedure also reports the number of shipments that were reassigned.
+
+This procedure demonstrates:
+
+- Input parameters
+- Record variables (`RECORD`)
+- Implicit cursor loop (`FOR`)
+- DML operations (`UPDATE`)
+- Conditional branching (`IF`)
+- Business rule validation
+- Exception handling
+
+---
+
+### Code
+
+```sql
+CREATE OR REPLACE PROCEDURE reassign_shipments(
+    p_from_company_id  INT,
+    p_to_company_id    INT
+)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_rec          RECORD;
+    v_from_name    VARCHAR;
+    v_to_name      VARCHAR;
+    v_to_status    VARCHAR;
+    v_updated      INT := 0;
+BEGIN
+    -- Check source company exists
+    SELECT shipping_company_name INTO v_from_name
+    FROM shipping_company
+    WHERE shipping_company_id = p_from_company_id;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Source company with id % does not exist.', p_from_company_id;
+    END IF;
+
+    -- Check target company exists and is active
+    SELECT shipping_company_name, status
+    INTO   v_to_name, v_to_status
+    FROM   shipping_company
+    WHERE  shipping_company_id = p_to_company_id;
+
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Target company with id % does not exist.', p_to_company_id;
+    END IF;
+
+    IF v_to_status <> 'active' THEN
+        RAISE EXCEPTION 'Target company "%" is not active.', v_to_name;
+    END IF;
+
+    IF p_from_company_id = p_to_company_id THEN
+        RAISE EXCEPTION 'Source and target company cannot be the same.';
+    END IF;
+
+    RAISE NOTICE 'Reassigning pending shipments from "%" to "%".',
+        v_from_name, v_to_name;
+
+    -- Loop over all pending shipments from the source company
+    FOR v_rec IN
+        SELECT shipment_id, tracking_number
+        FROM shipment
+        WHERE shipping_company_id = p_from_company_id
+          AND status = 'pending'
+        ORDER BY shipment_id
+    LOOP
+        UPDATE shipment
+        SET shipping_company_id = p_to_company_id,
+            status = 'in_transit'
+        WHERE shipment_id = v_rec.shipment_id;
+
+        v_updated := v_updated + 1;
+
+        RAISE NOTICE 'Shipment #% (tracking: %) reassigned.',
+            v_rec.shipment_id, v_rec.tracking_number;
+    END LOOP;
+
+    IF v_updated = 0 THEN
+        RAISE NOTICE 'No pending shipments found for company "%".', v_from_name;
+    ELSE
+        RAISE NOTICE '% shipment(s) reassigned from "%" to "%".',
+            v_updated, v_from_name, v_to_name;
+    END IF;
+
+EXCEPTION
+    WHEN OTHERS THEN
+        RAISE EXCEPTION 'reassign_shipments failed: %', SQLERRM;
+END;
+$$;
+```
+
+---
+
+### Output
+
+#### Before execution: 
+
+Before executing the procedure, the shipments belonged to the source shipping company and were waiting to be processed, with a status of pending.
+
+<img width="683" height="232" alt="beforeproc2" src="https://github.com/user-attachments/assets/d914903e-8863-4f20-8912-2d3d99847b4c" />
+
+
+#### After execution:
+
+After executing the procedure, the shipments were successfully transferred to the target shipping company and their status was updated from pending to in_transit.
+
+<img width="687" height="230" alt="afterproc2" src="https://github.com/user-attachments/assets/93a42ca0-7a65-4ee0-b354-4fa4d4e4c76b" />
+
+---
+
+## Main Programs
+
+## Main Program 1
+
+### Description
+
+This main program tests the functionality of both Function 1 (`get_shipments_by_status`) and Procedure 1 (`update_shipment_status`).
+
+The program first retrieves all shipments with the status `pending` using the function `get_shipments_by_status`. It then updates each shipment to the status `in_transit` using the procedure `update_shipment_status`. Finally, it verifies that the updates were successfully applied.
+
+---
+
+### Code
+
+```sql
+BEGIN;
+
+DO $$
+DECLARE
+    ref            REFCURSOR;
+    v_rec          RECORD;
+    v_count_before INT := 0;
+    v_count_after  INT := 0;
+BEGIN
+    RAISE NOTICE '=== STEP 1: FETCH PENDING SHIPMENTS (FUNCTION TEST) ===';
+
+    -- Call function
+    ref := get_shipments_by_status('pending');
+
+    LOOP
+        FETCH ref INTO v_rec;
+        EXIT WHEN NOT FOUND;
+
+        v_count_before := v_count_before + 1;
+
+        RAISE NOTICE
+            'Pending Shipment -> ID: %, Tracking: %, Company: %, Expected: %',
+            v_rec.shipment_id,
+            v_rec.tracking_number,
+            v_rec.shipping_company_name,
+            v_rec.expected_arrival_date;
+    END LOOP;
+
+    CLOSE ref;
+
+    RAISE NOTICE 'Total pending shipments found: %', v_count_before;
+
+    -- If nothing to process, stop test
+    IF v_count_before = 0 THEN
+        RAISE NOTICE 'No pending shipments. Test finished.';
+        RETURN;
+    END IF;
+
+    RAISE NOTICE '=== STEP 2: UPDATING SHIPMENTS (PROCEDURE TEST) ===';
+
+    -- Call procedure for each pending shipment
+    FOR v_rec IN
+        SELECT shipment_id FROM shipment WHERE status = 'pending'
+    LOOP
+        CALL update_shipment_status(
+            v_rec.shipment_id,
+            'in_transit',
+            'Main test program execution'
+        );
+    END LOOP;
+
+    RAISE NOTICE '=== STEP 3: VERIFY UPDATES ===';
+
+    -- Verify: count remaining pending (should be 0)
+    SELECT COUNT(*)
+    INTO v_count_after
+    FROM shipment
+    WHERE status = 'pending';
+
+    RAISE NOTICE 'Pending shipments after update: %', v_count_after;
+
+    IF v_count_after = 0 THEN
+        RAISE NOTICE 'SUCCESS: All pending shipments were updated.';
+    ELSE
+        RAISE NOTICE 'WARNING: Some shipments were not updated.';
+    END IF;
+END;
+$$;
+
+ROLLBACK;
+```
+
+---
+
+## Main Program 2
+
+### Description
+
+This main program tests the functionality of both Function 2 (`get_shipments_by_company`) and Procedure 2 (`reassign_shipments`).
+
+The program first retrieves all shipments associated with a specific shipping company using the function `get_shipments_by_company`. It then displays the shipment details, including their tracking number, current status, and status label.
+
+Next, the program executes the `reassign_shipments` procedure, which transfers all pending shipments from the source shipping company to a target shipping company and updates their status to `in_transit`.
+
+---
+
+### Code
+
+```sql
+DO $$
+DECLARE
+    v_from_company  INT := 1;
+    v_to_company    INT := 10;
+
+    ref             REFCURSOR;
+    v_rec           RECORD;
+    v_count         INT := 0;
+BEGIN
+    -- =========================================================
+    -- Part 1: List shipments for company using function
+    -- =========================================================
+    RAISE NOTICE '=== Step 1: Shipments for company % ===', v_from_company;
+
+    ref := get_shipments_by_company(v_from_company);
+
+    LOOP
+        FETCH ref INTO v_rec;
+        EXIT WHEN NOT FOUND;
+
+        v_count := v_count + 1;
+
+        RAISE NOTICE 'Shipment #% | status: % | tracking: % | label: %',
+            v_rec.shipment_id,
+            v_rec.status,
+            v_rec.tracking_number,
+            v_rec.status_label;
+    END LOOP;
+
+    CLOSE ref;
+
+    RAISE NOTICE 'Total shipments found: %', v_count;
+
+    -- =========================================================
+    -- Part 2: Reassign pending shipments using procedure
+    -- =========================================================
+    RAISE NOTICE
+        '=== Step 2: Reassigning pending shipments from company % to company % ===',
+        v_from_company,
+        v_to_company;
+
+    CALL reassign_shipments(v_from_company, v_to_company);
+
+    RAISE NOTICE '=== Done ===';
+
+EXCEPTION
+    WHEN OTHERS THEN
+        RAISE EXCEPTION 'main_program2 failed: %', SQLERRM;
+END;
+$$;
+```
+
+---
+
+## Triggers
+
+## Trigger 1: check_inventory_quantity
+
+### Description
+
+The `check_inventory_quantity` trigger function validates inventory records before they are inserted into the database.
+
+The function checks whether the quantity of the new inventory record is greater than zero. If the quantity is zero or negative, the insert operation is blocked and a descriptive exception is raised. The exception includes the product name and product ID to help identify the problematic record.
+
+---
+
+### Code
+
+```sql
+CREATE OR REPLACE FUNCTION check_inventory_quantity()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_product_name VARCHAR;
+BEGIN
+    -- Check if the quantity is 0 or negative
+    IF NEW.quantity <= 0 THEN
+
+        -- Fetch the product name using the product_id from the new record
+        SELECT product_name INTO v_product_name
+        FROM product
+        WHERE product_id = NEW.product_id;
+
+        -- Block the insert and return a descriptive error message
+        RAISE EXCEPTION
+            'Cannot add inventory for product "%" (id: %) — quantity must be greater than 0 (got: %)',
+            v_product_name, NEW.product_id, NEW.quantity;
+
+    END IF;
+
+    -- Allow the insert to proceed
+    RETURN NEW;
+END;
+$$;
+```
+
+---
+
+### Execution
+
+To verify the trigger functionality, two different `INSERT` operations were executed.
+
+#### Valid Insert
+
+The following query inserts a new inventory record with a positive quantity value:
+
+```sql
+INSERT INTO inventory (quantity, shelf_location, status, min_quantity, warehouse_id, product_id, last_update)
+VALUES (10, 'A-1-1', 'in_stock', 5, 501, 14, CURRENT_DATE);
+```
+
+Since the quantity is greater than zero, the trigger allows the insertion to proceed successfully.
+
+<img width="620" height="171" alt="trigger1" src="https://github.com/user-attachments/assets/4a2de665-ab75-4f74-bdd0-5922462b5d3e" />
+
+#### Invalid Insert
+
+The following query attempts to insert an inventory record with a quantity value of `0`:
+
+```sql
+INSERT INTO inventory (quantity, shelf_location, status, min_quantity, warehouse_id, product_id, last_update)
+VALUES (0, 'A-1-1', 'out_of_stock', 5, 501, 14, CURRENT_DATE);
+```
+
+Because the quantity is not greater than zero, the trigger blocks the operation and raises an exception.
+
+<img width="599" height="331" alt="trigger1error" src="https://github.com/user-attachments/assets/c813edc0-9679-4b41-a92e-98d5c47abd2b" />
+
+#### Result
+
+The trigger successfully enforces the inventory validation rule by preventing the insertion of records with invalid quantity values while allowing valid records to be inserted into the database.
+
+---
+
+## Trigger 2: fn_prevent_salary_raise
+
+### Description
+
+The `prevent_salary_raise` trigger function validates salary updates before they are applied to employee records.
+
+The function checks whether the new salary is higher than the current salary. If so, it calculates the percentage increase. When the increase exceeds 50%, the update operation is blocked and a descriptive exception is raised.
+
+The exception includes the employee's name, the attempted raise percentage, and both the old and new salary values.
+
+---
+
+### Code
+
+```sql
+CREATE OR REPLACE FUNCTION prevent_salary_raise()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_raise_pct NUMERIC;
+BEGIN
+    -- Only check when the new salary is higher than the old salary
+    IF NEW.salary > OLD.salary THEN
+
+        -- Calculate the percentage increase
+        v_raise_pct := ((NEW.salary - OLD.salary) / OLD.salary) * 100;
+
+        -- Block the update if the raise exceeds 50%
+        IF v_raise_pct > 50 THEN
+            RAISE EXCEPTION 
+                'Cannot raise salary of "% %" by more than 50 percent — attempted raise: % percent (% -> %)',
+                OLD.first_name, OLD.last_name,
+                ROUND(v_raise_pct, 2),
+                OLD.salary, NEW.salary;
+        END IF;
+
+    END IF;
+
+    -- Allow the update to proceed
+    RETURN NEW;
+END;
+$$;
+```
+
+---
+
+### Execution
+
+To verify the trigger functionality, two different `UPDATE` operations were executed.
+
+#### Valid Salary Update
+
+The following query increases an employee's salary by less than 50%:
+
+```sql
+UPDATE employee
+SET salary = 9000
+WHERE employee_id = 1;
+```
+
+Since the salary increase is below the 50% limit, the trigger allows the update to proceed successfully.
+
+#### Before
+
+<img width="416" height="58" alt="trigger2before" src="https://github.com/user-attachments/assets/bdfa562c-bb05-4974-befa-9190ce94670b" />
+
+#### After
+
+<img width="413" height="52" alt="trigger2after" src="https://github.com/user-attachments/assets/d7a9ead6-c695-4024-ae83-8efe9c4a913f" />
+
+
+#### Invalid Salary Update
+
+The following query attempts to increase an employee's salary by more than 50%:
+
+```sql
+UPDATE employee
+SET salary = 20000
+WHERE employee_id = 1;
+```
+
+Because the salary increase exceeds the allowed limit, the trigger blocks the update and raises an exception.
+
+<img width="589" height="302" alt="trigger2error" src="https://github.com/user-attachments/assets/09e7a84c-9ee8-4021-82c5-2259a6d37d05" />
+
+#### Result
+
+The trigger successfully enforces the salary increase policy by preventing excessive salary raises while allowing reasonable salary updates to be applied.
