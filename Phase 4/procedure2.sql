@@ -1,70 +1,81 @@
 -- ============================================================
--- Procedure: discount_category_products
--- Loops over all active products in a given category and
--- reduces their price by a given percentage.
+-- Procedure: reassign_shipments
+-- Moves all pending shipments from one shipping company to
+-- another. Validates both companies exist and target is active.
 -- Demonstrates: implicit cursor loop, DML (UPDATE), branching,
 --               records, exception.
 -- ============================================================
-
-CREATE OR REPLACE PROCEDURE discount_category_products(
-    p_category  VARCHAR,
-    p_percent   NUMERIC   -- e.g. 10 means 10% discount
+ 
+CREATE OR REPLACE PROCEDURE reassign_shipments(
+    p_from_company_id  INT,
+    p_to_company_id    INT
 )
 LANGUAGE plpgsql
 AS $$
 DECLARE
-    v_rec         RECORD;
-    v_new_price   NUMERIC(10,2);
-    v_updated     INT := 0;
-    v_count       INT;
+    v_rec          RECORD;
+    v_from_name    VARCHAR;
+    v_to_name      VARCHAR;
+    v_to_status    VARCHAR;
+    v_updated      INT := 0;
 BEGIN
-    -- Validate percent
-    IF p_percent <= 0 OR p_percent >= 100 THEN
-        RAISE EXCEPTION 'Discount percentage must be between 0 and 100. Got: %', p_percent;
+    -- Check source company exists
+    SELECT shipping_company_name INTO v_from_name
+    FROM shipping_company
+    WHERE shipping_company_id = p_from_company_id;
+ 
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Source company with id % does not exist.', p_from_company_id;
     END IF;
-
-    -- Check category exists
-    SELECT COUNT(*) INTO v_count
-    FROM product
-    WHERE LOWER(category) = LOWER(p_category);
-
-    IF v_count = 0 THEN
-        RAISE EXCEPTION 'No products found in category "%".', p_category;
+ 
+    -- Check target company exists and is active
+    SELECT shipping_company_name, status
+    INTO   v_to_name, v_to_status
+    FROM   shipping_company
+    WHERE  shipping_company_id = p_to_company_id;
+ 
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Target company with id % does not exist.', p_to_company_id;
     END IF;
-
-    RAISE NOTICE 'Applying a % percent discount to all active products in category "%".',
-        p_percent, p_category;
-
-    -- Implicit cursor: loop over active products in this category
+ 
+    IF v_to_status <> 'active' THEN
+        RAISE EXCEPTION 'Target company "%" is not active.', v_to_name;
+    END IF;
+ 
+    IF p_from_company_id = p_to_company_id THEN
+        RAISE EXCEPTION 'Source and target company cannot be the same.';
+    END IF;
+ 
+    RAISE NOTICE 'Reassigning pending shipments from "%" to "%".',
+        v_from_name, v_to_name;
+ 
+    -- Loop over all pending shipments from the source company
     FOR v_rec IN
-        SELECT product_id, product_name, price
-        FROM   product
-        WHERE  LOWER(category) = LOWER(p_category)
-          AND  status          = 'active'
-        ORDER BY product_id
+        SELECT shipment_id, tracking_number
+        FROM   shipment
+        WHERE  shipping_company_id = p_from_company_id
+          AND  status              = 'pending'
+        ORDER BY shipment_id
     LOOP
-        v_new_price := ROUND(v_rec.price * (1 - p_percent / 100.0), 2);
-
-        UPDATE product
-        SET    price = v_new_price
-        WHERE  product_id = v_rec.product_id;
-
+        UPDATE shipment
+        SET    shipping_company_id = p_to_company_id
+        WHERE  shipment_id = v_rec.shipment_id;
+ 
         v_updated := v_updated + 1;
-
-        RAISE NOTICE '  % : % -> %',
-            v_rec.product_name,
-            v_rec.price,
-            v_new_price;
+ 
+        RAISE NOTICE '  Shipment #% (tracking: %) reassigned.',
+            v_rec.shipment_id, v_rec.tracking_number;
     END LOOP;
-
+ 
     IF v_updated = 0 THEN
-        RAISE NOTICE 'No active products found in category "%".', p_category;
+        RAISE NOTICE 'No pending shipments found for company "%".', v_from_name;
     ELSE
-        RAISE NOTICE '% product(s) discounted.', v_updated;
+        RAISE NOTICE '% shipment(s) reassigned from "%" to "%".',
+            v_updated, v_from_name, v_to_name;
     END IF;
-
+ 
 EXCEPTION
     WHEN OTHERS THEN
-        RAISE EXCEPTION 'discount_category_products failed: %', SQLERRM;
+        RAISE EXCEPTION 'reassign_shipments failed: %', SQLERRM;
 END;
 $$;

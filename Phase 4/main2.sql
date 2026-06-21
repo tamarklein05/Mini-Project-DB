@@ -1,56 +1,47 @@
--- ============================================================
--- Main Program 2
--- Calls: get_products_by_category()      (function)
---        discount_category_products()    (procedure)
---
--- Workflow:
---   1. Fetch and print all products in a category.
---   2. Apply a discount to all active products in that same category.
--- ============================================================
-
 DO $$
 DECLARE
-    v_category   VARCHAR := 'sports';  -- change to any category in your data
-    v_discount   NUMERIC := 10;        -- 10% discount
+    v_from_company  INT := 87;
+    v_to_company    INT := 1;
 
-    ref          REFCURSOR;
-    v_rec        RECORD;
-    v_count      INT := 0;
+    ref             REFCURSOR;
+    v_rec           RECORD;
+    v_count         INT := 0;
 BEGIN
     -- =========================================================
-    -- Part 1: List products using function
+    -- Part 1: List shipments for company using function
     -- =========================================================
-    RAISE NOTICE '=== Step 1: Products in category "%" ===', v_category;
+    RAISE NOTICE '=== Step 1: Shipments for company % ===', v_from_company;
 
-    ref := get_products_by_category(v_category);
+    ref := get_shipments_by_company(v_from_company);
 
     LOOP
         FETCH ref INTO v_rec;
         EXIT WHEN NOT FOUND;
 
         v_count := v_count + 1;
-        RAISE NOTICE '  % | price: % | stock: %',
-            v_rec.product_name,
-            v_rec.price,
-            v_rec.stock_status;
+        RAISE NOTICE '  Shipment #% | status: % | tracking: % | label: %',
+            v_rec.shipment_id,
+            v_rec.status,
+            v_rec.tracking_number,
+            v_rec.status_label;
     END LOOP;
 
     CLOSE ref;
 
-    RAISE NOTICE 'Total products found: %', v_count;
+    RAISE NOTICE 'Total shipments found: %', v_count;
 
     -- =========================================================
-    -- Part 2: Apply discount using procedure
+    -- Part 2: Reassign pending shipments using procedure
     -- =========================================================
-    RAISE NOTICE '=== Step 2: Applying % percent discount to category "%" ===',
-        v_discount, v_category;
+    RAISE NOTICE '=== Step 2: Reassigning pending shipments from company % to company % ===',
+        v_from_company, v_to_company;
 
-    CALL discount_category_products(v_category, v_discount);
+    CALL reassign_shipments(v_from_company, v_to_company);
 
     RAISE NOTICE '=== Done ===';
 
 EXCEPTION
     WHEN OTHERS THEN
-        RAISE EXCEPTION 'main_program2 failed: %', SQLERRM;
+        RAISE EXCEPTION 'main_program1 failed: %', SQLERRM;
 END;
 $$;
