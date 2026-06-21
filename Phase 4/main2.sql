@@ -1,7 +1,7 @@
 DO $$
 DECLARE
-    v_from_company  INT := 87;
-    v_to_company    INT := 1;
+    v_from_company  INT := 1;
+    v_to_company    INT := 10;
 
     ref             REFCURSOR;
     v_rec           RECORD;

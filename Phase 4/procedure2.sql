@@ -58,7 +58,8 @@ BEGIN
         ORDER BY shipment_id
     LOOP
         UPDATE shipment
-        SET    shipping_company_id = p_to_company_id
+        SET    shipping_company_id = p_to_company_id,
+               status              = 'in_transit'
         WHERE  shipment_id = v_rec.shipment_id;
  
         v_updated := v_updated + 1;
