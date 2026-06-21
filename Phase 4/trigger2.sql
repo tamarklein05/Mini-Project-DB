@@ -1,5 +1,5 @@
 -- ============================================================
--- Trigger function: fn_prevent_salary_raise
+-- Trigger function: prevent_salary_raise
 -- Fires BEFORE UPDATE OF salary on employee.
 -- Prevents salary raises of more than 50% in a single update.
 -- If the new salary exceeds the old salary by more than 50%,
@@ -7,7 +7,7 @@
 -- Demonstrates: BEFORE UPDATE trigger, branching, exception.
 -- ============================================================
 
-CREATE OR REPLACE FUNCTION fn_prevent_salary_raise()
+CREATE OR REPLACE FUNCTION prevent_salary_raise()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 AS $$

@@ -1,5 +1,5 @@
 -- ============================================================
--- Trigger function: fn_check_inventory_quantity
+-- Trigger function: check_inventory_quantity
 -- Fires BEFORE INSERT on inventory.
 -- Prevents adding an inventory record with a quantity of 0 or less.
 -- Fetches the product name for a helpful error message.
@@ -7,7 +7,7 @@
 --               branching, exception.
 -- ============================================================
 
-CREATE OR REPLACE FUNCTION fn_check_inventory_quantity()
+CREATE OR REPLACE FUNCTION check_inventory_quantity()
 RETURNS TRIGGER
 LANGUAGE plpgsql
 AS $$
