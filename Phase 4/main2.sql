@@ -31,7 +31,6 @@ BEGIN
     RAISE NOTICE 'Total shipments found: %', v_count;
 
     -- =========================================================
-    -- Part 2: Reassign pending shipments using procedure
     -- =========================================================
     RAISE NOTICE '=== Step 2: Reassigning pending shipments from company % to company % ===',
         v_from_company, v_to_company;
