@@ -1,2 +1,3 @@
 pip install fastapi uvicorn
 pip install jinja2
+pip install psycopg2-binary

@@ -1,0 +1,431 @@
+{% extends "base.html" %}
+
+{% block title %}
+Work At
+{% endblock %}
+
+{% block content %}
+
+<div class="flex justify-between items-start mb-8">
+
+    <div>
+
+        <h1 class="text-4xl font-bold">
+            Work At
+        </h1>
+
+        <p class="text-base-content/70 mt-2">
+            Manage work locations and contact information.
+        </p>
+
+    </div>
+
+    <div class="flex gap-3">
+
+        <button
+            class="btn btn-neutral"
+            onclick="add_work_modal.showModal()">
+
+            Add Record
+
+        </button>
+
+        <button
+            class="btn btn-outline"
+            onclick="update_work_modal.showModal()">
+
+            Update Record
+
+        </button>
+
+        <button
+            class="btn btn-outline"
+            onclick="delete_work_modal.showModal()">
+
+            Delete Record
+
+        </button>
+
+    </div>
+
+</div>
+
+<div class="mb-4">
+
+    <span class="font-semibold">
+        Total Work Records:
+    </span>
+
+    <span>
+        {{ total_work_records }}
+    </span>
+
+</div>
+
+<div class="card bg-base-100 shadow-xl">
+
+    <div class="card-body">
+
+        <div class="overflow-x-auto">
+
+            <table class="table table-zebra">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Work Phone</th>
+                        <th>Work Email</th>
+                        <th>Status</th>
+                        <th>City</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% if work_records %}
+
+                        {% for work in work_records %}
+
+                        <tr
+                            class="cursor-pointer hover:bg-base-200"
+                            onclick="work_details_modal.showModal()">
+
+                            <td>{{ work.work_phone }}</td>
+
+                            <td>{{ work.work_email }}</td>
+
+                            <td>
+
+                                {% if work.work_status == 'active' %}
+
+                                    <div class="badge badge-success">
+                                        Active
+                                    </div>
+
+                                {% elif work.work_status == 'inactive' %}
+
+                                    <div class="badge badge-neutral">
+                                        Inactive
+                                    </div>
+
+                                {% elif work.work_status == 'closed' %}
+
+                                    <div class="badge badge-error">
+                                        Closed
+                                    </div>
+
+                                {% else %}
+
+                                    <div class="badge badge-warning">
+                                        Under Maintenance
+                                    </div>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>{{ work.city_name }}</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <tr>
+
+                            <td colspan="4" class="text-center py-12">
+
+                                <div class="flex flex-col items-center gap-4">
+
+                                    <span class="text-6xl">
+                                        🏢
+                                    </span>
+
+                                    <h3 class="font-bold text-xl">
+                                        No Work Records Found
+                                    </h3>
+
+                                    <p class="text-base-content/60">
+                                        Work records will appear here once connected to the database.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ADD WORK RECORD -->
+
+<dialog id="add_work_modal" class="modal">
+
+    <div class="modal-box max-w-3xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Add Work Record
+        </h3>
+
+        <form>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <input
+                    type="number"
+                    placeholder="Work Phone"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="email"
+                    placeholder="Work Email"
+                    class="input input-bordered w-full">
+
+                <select class="select select-bordered w-full">
+
+                    <option disabled selected>
+                        Select Status
+                    </option>
+
+                    <option value="active">
+                        Active
+                    </option>
+
+                    <option value="inactive">
+                        Inactive
+                    </option>
+
+                    <option value="closed">
+                        Closed
+                    </option>
+
+                    <option value="under_maintenance">
+                        Under Maintenance
+                    </option>
+
+                </select>
+
+                <input
+                    type="number"
+                    placeholder="City ID"
+                    class="input input-bordered w-full">
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="add_work_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
+                    Save
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+<!-- UPDATE WORK RECORD -->
+
+<dialog id="update_work_modal" class="modal">
+
+    <div class="modal-box max-w-3xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Update Work Record
+        </h3>
+
+        <input
+            type="number"
+            placeholder="Enter Work ID and press Enter"
+            class="input input-bordered w-full mb-6"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();}">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <input
+                type="number"
+                placeholder="Work Phone"
+                class="input input-bordered w-full">
+
+            <input
+                type="email"
+                placeholder="Work Email"
+                class="input input-bordered w-full">
+
+            <select class="select select-bordered w-full">
+
+                <option disabled selected>
+                    Select Status
+                </option>
+
+                <option value="active">
+                    Active
+                </option>
+
+                <option value="inactive">
+                    Inactive
+                </option>
+
+                <option value="closed">
+                    Closed
+                </option>
+
+                <option value="under_maintenance">
+                    Under Maintenance
+                </option>
+
+            </select>
+
+            <input
+                type="number"
+                placeholder="City ID"
+                class="input input-bordered w-full">
+
+        </div>
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="update_work_modal.close()">
+
+                Cancel
+
+            </button>
+
+            <button
+                class="btn btn-neutral">
+
+                Update
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- DELETE WORK RECORD -->
+
+<dialog id="delete_work_modal" class="modal">
+
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">
+            Delete Work Record
+        </h3>
+
+        <input
+            type="number"
+            placeholder="Work ID"
+            class="input input-bordered w-full">
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="delete_work_modal.close()">
+
+                Cancel
+
+            </button>
+
+            <button
+                class="btn btn-error">
+
+                Delete
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- WORK DETAILS -->
+
+<dialog id="work_details_modal" class="modal">
+
+    <div class="modal-box max-w-3xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Work Record Details
+        </h3>
+
+        <div class="grid grid-cols-2 gap-4">
+
+            <div><strong>Work Phone:</strong></div>
+            <div>...</div>
+
+            <div><strong>Work Email:</strong></div>
+            <div>...</div>
+
+            <div><strong>Status:</strong></div>
+            <div>...</div>
+
+            <div><strong>City:</strong></div>
+            <div>...</div>
+
+        </div>
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="work_details_modal.close()">
+
+                Close
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<div id="toast-container"
+     class="toast toast-top toast-end hidden">
+
+    <div class="alert alert-success">
+
+        <span>
+            Operation completed successfully
+        </span>
+
+    </div>
+
+</div>
+
+{% endblock %}

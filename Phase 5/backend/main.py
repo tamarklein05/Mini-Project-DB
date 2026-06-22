@@ -2,6 +2,16 @@ from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from services.product_service import (
+    get_all_products,
+    get_total_products
+)
+
+from services.supplier_service import (
+    get_all_suppliers,
+    get_total_suppliers
+)
+
 app = FastAPI(title="Logistics Management System")
 
 app.mount(
@@ -31,8 +41,8 @@ def products(request: Request):
         request,
         "products/list.html",
         {
-            "products": [],
-            "total_products": "-"
+            "products": get_all_products(),
+            "total_products": get_total_products()
         }
     )
 
@@ -42,8 +52,8 @@ def suppliers(request: Request):
         request,
         "suppliers/list.html",
         {
-            "suppliers": [],
-            "total_suppliers": "-"
+            "suppliers": get_all_suppliers(),
+            "total_suppliers": get_total_suppliers()
         }
     )
 
@@ -152,5 +162,16 @@ def transportsfrom(request: Request):
         {
             "transports": [],
             "total_transports": "-"
+        }
+    )
+
+@app.get("/work-at")
+def work_at(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "work_at/list.html",
+        {
+            "work_records": [],
+            "total_work_records": "-"
         }
     )
