@@ -62,3 +62,15 @@ def warehouses(request: Request):
             "total_warehouses": "-"
         }
     )
+
+@app.get("/inventory")
+def inventory(request: Request):
+
+    return templates.TemplateResponse(
+        "inventory/list.html",
+        {
+            "request": request,
+            "inventory": [],
+            "total_inventory": "-"
+        }
+    )

@@ -1,0 +1,457 @@
+{% extends "base.html" %}
+
+{% block title %}
+Inventory
+{% endblock %}
+
+{% block content %}
+
+<div class="flex justify-between items-start mb-8">
+
+    <div>
+
+        <h1 class="text-4xl font-bold">
+            Inventory
+        </h1>
+
+        <p class="text-base-content/70 mt-2">
+            Manage inventory records in the logistics management system.
+        </p>
+
+    </div>
+
+    <div class="flex gap-3">
+
+        <button
+            class="btn btn-neutral"
+            onclick="add_inventory_modal.showModal()">
+
+            Add Inventory
+
+        </button>
+
+        <button
+            class="btn btn-outline"
+            onclick="update_inventory_modal.showModal()">
+
+            Update Inventory
+
+        </button>
+
+        <button
+            class="btn btn-outline"
+            onclick="delete_inventory_modal.showModal()">
+
+            Delete Inventory
+
+        </button>
+
+    </div>
+
+</div>
+
+<div class="mb-4">
+
+    <span class="font-semibold">
+        Total Inventory Records:
+    </span>
+
+    <span>
+        {{ total_inventory }}
+    </span>
+
+</div>
+
+<div class="card bg-base-100 shadow-xl">
+
+    <div class="card-body">
+
+        <div class="overflow-x-auto">
+
+            <table class="table table-zebra">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Product</th>
+                        <th>Warehouse</th>
+                        <th>Quantity</th>
+                        <th>Status</th>
+                        <th>Last Update</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% if inventory %}
+
+                        {% for item in inventory %}
+
+                        <tr
+                            class="cursor-pointer hover:bg-base-200"
+                            onclick="inventory_details_modal.showModal()">
+
+                            <td>{{ item.product_name }}</td>
+
+                            <td>{{ item.warehouse_name }}</td>
+
+                            <td>{{ item.quantity }}</td>
+
+                            <td>
+
+                                {% if item.status == 'in_stock' %}
+
+                                    <div class="badge badge-success">
+                                        In Stock
+                                    </div>
+
+                                {% elif item.status == 'low' %}
+
+                                    <div class="badge badge-warning">
+                                        Low
+                                    </div>
+
+                                {% else %}
+
+                                    <div class="badge badge-error">
+                                        Out Of Stock
+                                    </div>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>{{ item.last_update }}</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <tr>
+
+                            <td colspan="5" class="text-center py-12">
+
+                                <div class="flex flex-col items-center gap-4">
+
+                                    <span class="text-6xl">
+                                        📦
+                                    </span>
+
+                                    <h3 class="font-bold text-xl">
+                                        No Inventory Records Found
+                                    </h3>
+
+                                    <p class="text-base-content/60">
+                                        Inventory records will appear here once connected to the database.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ADD INVENTORY -->
+
+<dialog id="add_inventory_modal" class="modal">
+
+    <div class="modal-box max-w-3xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Add Inventory Record
+        </h3>
+
+        <form>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <input
+                    type="number"
+                    placeholder="Product ID"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    placeholder="Warehouse ID"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    placeholder="Quantity"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    placeholder="Minimum Quantity"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="text"
+                    placeholder="Shelf Location"
+                    class="input input-bordered w-full">
+
+                <select class="select select-bordered w-full">
+
+                    <option disabled selected>
+                        Select Status
+                    </option>
+
+                    <option value="in_stock">
+                        In Stock
+                    </option>
+
+                    <option value="low">
+                        Low
+                    </option>
+
+                    <option value="out_of_stock">
+                        Out Of Stock
+                    </option>
+
+                </select>
+
+                <input
+                    type="date"
+                    class="input input-bordered w-full">
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="add_inventory_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
+                    Save
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+<!-- UPDATE INVENTORY -->
+
+<dialog id="update_inventory_modal" class="modal">
+
+    <div class="modal-box max-w-3xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Update Inventory Record
+        </h3>
+
+        <input
+            type="number"
+            placeholder="Enter Inventory ID and press Enter"
+            class="input input-bordered w-full mb-6"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();}">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <input
+                type="number"
+                placeholder="Product ID"
+                class="input input-bordered w-full">
+
+            <input
+                type="number"
+                placeholder="Warehouse ID"
+                class="input input-bordered w-full">
+
+            <input
+                type="number"
+                placeholder="Quantity"
+                class="input input-bordered w-full">
+
+            <input
+                type="number"
+                placeholder="Minimum Quantity"
+                class="input input-bordered w-full">
+
+            <input
+                type="text"
+                placeholder="Shelf Location"
+                class="input input-bordered w-full">
+
+            <select class="select select-bordered w-full">
+
+                <option disabled selected>
+                    Select Status
+                </option>
+
+                <option value="in_stock">
+                    In Stock
+                </option>
+
+                <option value="low">
+                    Low
+                </option>
+
+                <option value="out_of_stock">
+                    Out Of Stock
+                </option>
+
+            </select>
+
+            <input
+                type="date"
+                class="input input-bordered w-full">
+
+        </div>
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="update_inventory_modal.close()">
+
+                Cancel
+
+            </button>
+
+            <button
+                class="btn btn-neutral">
+
+                Update
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- DELETE INVENTORY -->
+
+<dialog id="delete_inventory_modal" class="modal">
+
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">
+            Delete Inventory Record
+        </h3>
+
+        <input
+            type="number"
+            placeholder="Inventory ID"
+            class="input input-bordered w-full">
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="delete_inventory_modal.close()">
+
+                Cancel
+
+            </button>
+
+            <button
+                class="btn btn-error">
+
+                Delete
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- INVENTORY DETAILS -->
+
+<dialog id="inventory_details_modal" class="modal">
+
+    <div class="modal-box max-w-3xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Inventory Details
+        </h3>
+
+        <div class="grid grid-cols-2 gap-4">
+
+            <div><strong>Product:</strong></div>
+            <div>...</div>
+
+            <div><strong>Warehouse:</strong></div>
+            <div>...</div>
+
+            <div><strong>Quantity:</strong></div>
+            <div>...</div>
+
+            <div><strong>Minimum Quantity:</strong></div>
+            <div>...</div>
+
+            <div><strong>Shelf Location:</strong></div>
+            <div>...</div>
+
+            <div><strong>Status:</strong></div>
+            <div>...</div>
+
+            <div><strong>Last Update:</strong></div>
+            <div>...</div>
+
+        </div>
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="inventory_details_modal.close()">
+
+                Close
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<div id="toast-container"
+     class="toast toast-top toast-end hidden">
+
+    <div class="alert alert-success">
+
+        <span>
+            Operation completed successfully
+        </span>
+
+    </div>
+
+</div>
+
+{% endblock %}
