@@ -7,6 +7,6 @@ def get_connection():
         host="localhost",
         port="5432",
         database="CombinedDB",
-        user="DBProject",
-        password="Tamark05"
+        user="chaya",
+        password="chaya"
     )

@@ -55,14 +55,12 @@ Branch ↔ Warehouse
             <table class="table table-zebra">
 
                 <thead>
-
                     <tr>
-                        <th>Branch ID</th>
-                        <th>Warehouse ID</th>
+                        <th>Branch Name</th>
+                        <th>Warehouse Name</th>
                         <th>Delivery Days</th>
                         <th>Primary</th>
                     </tr>
-
                 </thead>
 
                 <tbody>
@@ -74,9 +72,10 @@ Branch ↔ Warehouse
                         <tr class="cursor-pointer hover:bg-base-200"
                             onclick="branch_warehouse_details_modal.showModal()">
 
-                            <td>{{ item.branch_id }}</td>
-                            <td>{{ item.warehouse_id }}</td>
+                            <td>{{ item.branch_name }}</td>
+                            <td>{{ item.warehouse_name }}</td>
                             <td>{{ item.delivery_days }}</td>
+
                             <td>
                                 {% if item.is_primary %}
                                     ✅
@@ -129,19 +128,24 @@ Branch ↔ Warehouse
 <dialog id="add_branch_warehouse_modal" class="modal">
     <div class="modal-box">
 
-        <h3 class="font-bold text-xl mb-6">Add Relation</h3>
+        <h3 class="font-bold text-xl mb-6">
+            Add Relation
+        </h3>
 
         <form>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                <input type="number" placeholder="Branch ID"
+                <input type="number"
+                       placeholder="Branch ID"
                        class="input input-bordered w-full">
 
-                <input type="number" placeholder="Warehouse ID"
+                <input type="number"
+                       placeholder="Warehouse ID"
                        class="input input-bordered w-full">
 
-                <input type="number" placeholder="Delivery Days"
+                <input type="number"
+                       placeholder="Delivery Days"
                        class="input input-bordered w-full">
 
                 <select class="select select-bordered w-full">
@@ -153,12 +157,14 @@ Branch ↔ Warehouse
 
             <div class="modal-action">
 
-                <button type="button" class="btn"
+                <button type="button"
+                        class="btn"
                         onclick="add_branch_warehouse_modal.close()">
                     Cancel
                 </button>
 
-                <button type="submit" class="btn btn-neutral">
+                <button type="submit"
+                        class="btn btn-neutral">
                     Save
                 </button>
 
@@ -173,7 +179,9 @@ Branch ↔ Warehouse
 <dialog id="update_branch_warehouse_modal" class="modal">
     <div class="modal-box">
 
-        <h3 class="font-bold text-xl mb-6">Update Relation</h3>
+        <h3 class="font-bold text-xl mb-6">
+            Update Relation
+        </h3>
 
         <input type="number"
                placeholder="Branch ID"
@@ -185,7 +193,8 @@ Branch ↔ Warehouse
 
         <div class="modal-action">
 
-            <button class="btn" onclick="update_branch_warehouse_modal.close()">
+            <button class="btn"
+                    onclick="update_branch_warehouse_modal.close()">
                 Cancel
             </button>
 
@@ -202,7 +211,9 @@ Branch ↔ Warehouse
 <dialog id="delete_branch_warehouse_modal" class="modal">
     <div class="modal-box">
 
-        <h3 class="font-bold text-xl mb-6">Delete Relation</h3>
+        <h3 class="font-bold text-xl mb-6">
+            Delete Relation
+        </h3>
 
         <input type="number"
                placeholder="Branch ID"
@@ -214,7 +225,8 @@ Branch ↔ Warehouse
 
         <div class="modal-action">
 
-            <button class="btn" onclick="delete_branch_warehouse_modal.close()">
+            <button class="btn"
+                    onclick="delete_branch_warehouse_modal.close()">
                 Cancel
             </button>
 
@@ -237,10 +249,10 @@ Branch ↔ Warehouse
 
         <div class="grid grid-cols-2 gap-4">
 
-            <div><strong>Branch ID:</strong></div>
+            <div><strong>Branch Name:</strong></div>
             <div>...</div>
 
-            <div><strong>Warehouse ID:</strong></div>
+            <div><strong>Warehouse Name:</strong></div>
             <div>...</div>
 
             <div><strong>Delivery Days:</strong></div>
@@ -253,7 +265,8 @@ Branch ↔ Warehouse
 
         <div class="modal-action">
 
-            <button class="btn" onclick="branch_warehouse_details_modal.close()">
+            <button class="btn"
+                    onclick="branch_warehouse_details_modal.close()">
                 Close
             </button>
 

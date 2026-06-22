@@ -55,8 +55,6 @@ Branches
                         <th>Phone</th>
                         <th>City Name</th>
                         <th>Opening Date</th>
-                        <th>Work ID</th>
-                        <th>City ID</th>
                     </tr>
                 </thead>
 
@@ -74,8 +72,6 @@ Branches
                             <td>{{ item.phone }}</td>
                             <td>{{ item.city_name }}</td>
                             <td>{{ item.opening_date }}</td>
-                            <td>{{ item.work_id }}</td>
-                            <td>{{ item.city_id }}</td>
 
                         </tr>
 
@@ -84,7 +80,7 @@ Branches
                     {% else %}
 
                         <tr>
-                            <td colspan="7" class="text-center py-12">
+                            <td colspan="5" class="text-center py-12">
 
                                 <div class="flex flex-col items-center gap-4">
 
@@ -131,8 +127,6 @@ Branches
                 <input type="text" placeholder="Phone" class="input input-bordered w-full">
                 <input type="text" placeholder="City Name" class="input input-bordered w-full">
                 <input type="date" class="input input-bordered w-full">
-                <input type="number" placeholder="Work ID" class="input input-bordered w-full">
-                <input type="number" placeholder="City ID" class="input input-bordered w-full">
 
             </div>
 
@@ -162,8 +156,6 @@ Branches
             <input type="text" placeholder="Phone" class="input input-bordered w-full">
             <input type="text" placeholder="City Name" class="input input-bordered w-full">
             <input type="date" class="input input-bordered w-full">
-            <input type="number" placeholder="Work ID" class="input input-bordered w-full">
-            <input type="number" placeholder="City ID" class="input input-bordered w-full">
 
         </div>
 
@@ -207,8 +199,6 @@ Branches
             <div><strong>Phone:</strong></div><div>...</div>
             <div><strong>City:</strong></div><div>...</div>
             <div><strong>Opening Date:</strong></div><div>...</div>
-            <div><strong>Work ID:</strong></div><div>...</div>
-            <div><strong>City ID:</strong></div><div>...</div>
 
         </div>
 
