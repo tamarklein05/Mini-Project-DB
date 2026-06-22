@@ -15,7 +15,6 @@ templates = Jinja2Templates(directory="../templates")
 
 @app.get("/")
 def dashboard(request: Request):
-
     stats = {
         "products": "-",
         "suppliers": "-",
@@ -24,16 +23,14 @@ def dashboard(request: Request):
         "employees": "-",
         "shipping_companies": "-"
     }
-
-    return templates.TemplateResponse(request, "dashboard.html", {"key": "value"})
+    return templates.TemplateResponse(request, "dashboard.html", {"stats": stats})
 
 @app.get("/products")
 def products(request: Request):
-
     return templates.TemplateResponse(
+        request,
         "products/list.html",
         {
-            "request": request,
             "products": [],
             "total_products": "-"
         }
@@ -41,11 +38,10 @@ def products(request: Request):
 
 @app.get("/suppliers")
 def suppliers(request: Request):
-
     return templates.TemplateResponse(
+        request,
         "suppliers/list.html",
         {
-            "request": request,
             "suppliers": [],
             "total_suppliers": "-"
         }
@@ -53,11 +49,10 @@ def suppliers(request: Request):
 
 @app.get("/warehouses")
 def warehouses(request: Request):
-
     return templates.TemplateResponse(
+        request,
         "warehouses/list.html",
         {
-            "request": request,
             "warehouses": [],
             "total_warehouses": "-"
         }
@@ -65,11 +60,10 @@ def warehouses(request: Request):
 
 @app.get("/inventory")
 def inventory(request: Request):
-
     return templates.TemplateResponse(
+        request,
         "inventory/list.html",
         {
-            "request": request,
             "inventory": [],
             "total_inventory": "-"
         }
