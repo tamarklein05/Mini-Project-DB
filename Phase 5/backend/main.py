@@ -68,3 +68,89 @@ def inventory(request: Request):
             "total_inventory": "-"
         }
     )
+
+@app.get("/branches")
+def branches(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "branches/list.html",
+        {
+            "branch": [],
+            "total_branches": "-"
+        }
+    )
+
+@app.get("/cities")
+def cities(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "cities/list.html",
+        {
+            "city": [],
+            "total_cities": "-"
+        }
+    )
+
+@app.get("/employees")
+def employees(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "employees/list.html",
+        {
+            "employee": [],
+            "total_employees": "-"
+        }
+    )
+
+@app.get("/shipping-companies")
+def shipping_companies(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "shipping_companies/list.html",
+        {
+            "shipping_companies": [],
+            "total_shipping_companies": "-"
+        }
+    )
+
+@app.get("/branch-warehouse")
+def branch_warehouse(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "branch_warehouse/list.html",
+        {
+            "branch_warehouse": [],
+            "total_branch_warehouse": "-"
+        }
+    )
+
+@app.get("/product-suppliers")
+def product_suppliers(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "product_suppliers/list.html",
+        {
+            "product_suppliers": [],
+            "total_product_suppliers": "-"
+        }
+    )
+@app.get("/supplies")
+def supplies(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "supplies/list.html",
+        {
+            "supplies": [],
+            "total_supplies": "-"
+        }
+    )
+@app.get("/transportsfrom")
+def transportsfrom(request: Request):
+    return templates.TemplateResponse(
+        request,
+        "transportsfrom/list.html",
+        {
+            "transports": [],
+            "total_transports": "-"
+        }
+    )

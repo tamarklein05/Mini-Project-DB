@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}
+Product ↔ Suppliers
+{% endblock %}
+
+{% block content %}
+
+<div class="flex justify-between items-start mb-8">
+
+    <div>
+
+        <h1 class="text-4xl font-bold">
+            Product ↔ Suppliers
+        </h1>
+
+        <p class="text-base-content/70 mt-2">
+            Manage relationships between products and suppliers.
+        </p>
+
+    </div>
+
+    <div class="flex gap-3">
+
+        <button class="btn btn-neutral"
+                onclick="add_product_supplier_modal.showModal()">
+            Add Relation
+        </button>
+
+        <button class="btn btn-outline"
+                onclick="update_product_supplier_modal.showModal()">
+            Update Relation
+        </button>
+
+        <button class="btn btn-outline"
+                onclick="delete_product_supplier_modal.showModal()">
+            Delete Relation
+        </button>
+
+    </div>
+
+</div>
+
+<div class="mb-4">
+    <span class="font-semibold">Total Relations:</span>
+    <span>{{ total_product_suppliers }}</span>
+</div>
+
+<div class="card bg-base-100 shadow-xl">
+
+    <div class="card-body">
+
+        <div class="overflow-x-auto">
+
+            <table class="table table-zebra">
+
+                <thead>
+
+                    <tr>
+                        <th>Supplier Price</th>
+                        <th>Lead Time</th>
+                        <th>Min Order Qty</th>
+                        <th>Supplier ID</th>
+                        <th>Product ID</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% if product_suppliers %}
+
+                        {% for item in product_suppliers %}
+
+                        <tr class="cursor-pointer hover:bg-base-200"
+                            onclick="product_supplier_details_modal.showModal()">
+
+                            <td>{{ item.supplier_price }}</td>
+                            <td>{{ item.lead_time }}</td>
+                            <td>{{ item.minimum_order_qty }}</td>
+                            <td>{{ item.supplier_id }}</td>
+                            <td>{{ item.product_id }}</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <tr>
+
+                            <td colspan="5" class="text-center py-12">
+
+                                <div class="flex flex-col items-center gap-4">
+
+                                    <span class="text-6xl">📦</span>
+
+                                    <h3 class="font-bold text-xl">
+                                        No Product-Supplier Relations Found
+                                    </h3>
+
+                                    <p class="text-base-content/60">
+                                        Relations will appear here once connected to the database.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ADD -->
+<dialog id="add_product_supplier_modal" class="modal">
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">Add Relation</h3>
+
+        <form>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <input type="number" placeholder="Supplier Price"
+                       class="input input-bordered w-full">
+
+                <input type="number" placeholder="Lead Time"
+                       class="input input-bordered w-full">
+
+                <input type="number" placeholder="Minimum Order Quantity"
+                       class="input input-bordered w-full">
+
+                <input type="number" placeholder="Supplier ID"
+                       class="input input-bordered w-full">
+
+                <input type="number" placeholder="Product ID"
+                       class="input input-bordered w-full">
+
+            </div>
+
+            <div class="modal-action">
+
+                <button type="button" class="btn"
+                        onclick="add_product_supplier_modal.close()">
+                    Cancel
+                </button>
+
+                <button type="submit" class="btn btn-neutral">
+                    Save
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</dialog>
+
+<!-- UPDATE -->
+<dialog id="update_product_supplier_modal" class="modal">
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">Update Relation</h3>
+
+        <input type="number"
+               placeholder="Supplier ID"
+               class="input input-bordered w-full mb-4">
+
+        <input type="number"
+               placeholder="Product ID"
+               class="input input-bordered w-full mb-4">
+
+        <div class="modal-action">
+
+            <button class="btn" onclick="update_product_supplier_modal.close()">
+                Cancel
+            </button>
+
+            <button class="btn btn-neutral">
+                Update
+            </button>
+
+        </div>
+
+    </div>
+</dialog>
+
+<!-- DELETE -->
+<dialog id="delete_product_supplier_modal" class="modal">
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">Delete Relation</h3>
+
+        <input type="number"
+               placeholder="Supplier ID"
+               class="input input-bordered w-full mb-4">
+
+        <input type="number"
+               placeholder="Product ID"
+               class="input input-bordered w-full">
+
+        <div class="modal-action">
+
+            <button class="btn" onclick="delete_product_supplier_modal.close()">
+                Cancel
+            </button>
+
+            <button class="btn btn-error">
+                Delete
+            </button>
+
+        </div>
+
+    </div>
+</dialog>
+
+<!-- DETAILS -->
+<dialog id="product_supplier_details_modal" class="modal">
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">
+            Product ↔ Supplier Details
+        </h3>
+
+        <div class="grid grid-cols-2 gap-4">
+
+            <div><strong>Supplier Price:</strong></div>
+            <div>...</div>
+
+            <div><strong>Lead Time:</strong></div>
+            <div>...</div>
+
+            <div><strong>Minimum Order Qty:</strong></div>
+            <div>...</div>
+
+            <div><strong>Supplier ID:</strong></div>
+            <div>...</div>
+
+            <div><strong>Product ID:</strong></div>
+            <div>...</div>
+
+        </div>
+
+        <div class="modal-action">
+
+            <button class="btn" onclick="product_supplier_details_modal.close()">
+                Close
+            </button>
+
+        </div>
+
+    </div>
+</dialog>
+
+{% endblock %}

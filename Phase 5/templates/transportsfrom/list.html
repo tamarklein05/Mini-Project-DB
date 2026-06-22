@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block title %}
+Transports From
+{% endblock %}
+
+{% block content %}
+
+<div class="flex justify-between items-start mb-8">
+
+    <div>
+
+        <h1 class="text-4xl font-bold">
+            Transports From
+        </h1>
+
+        <p class="text-base-content/70 mt-2">
+            Manage warehouse to company transport relations.
+        </p>
+
+    </div>
+
+    <div class="flex gap-3">
+
+        <button class="btn btn-neutral" onclick="add_transport_modal.showModal()">
+            Add Relation
+        </button>
+
+        <button class="btn btn-outline" onclick="update_transport_modal.showModal()">
+            Update Relation
+        </button>
+
+        <button class="btn btn-outline" onclick="delete_transport_modal.showModal()">
+            Delete Relation
+        </button>
+
+    </div>
+
+</div>
+
+<div class="mb-4">
+    <span class="font-semibold">Total Relations:</span>
+    <span>{{ total_transports }}</span>
+</div>
+
+<div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+
+        <div class="overflow-x-auto">
+
+            <table class="table table-zebra">
+
+                <thead>
+                    <tr>
+                        <th>Warehouse ID</th>
+                        <th>Company ID</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% if transports %}
+
+                    {% for item in transports %}
+
+                    <tr class="cursor-pointer hover:bg-base-200"
+                        onclick="transport_details_modal.showModal()">
+
+                        <td>{{ item.warehouse_id }}</td>
+                        <td>{{ item.company_id }}</td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="2" class="text-center py-12">
+
+                            <div class="flex flex-col items-center gap-4">
+
+                                <span class="text-6xl">🚚</span>
+
+                                <h3 class="font-bold text-xl">
+                                    No Transport Relations Found
+                                </h3>
+
+                                <p class="text-base-content/60">
+                                    Transport relations will appear here once connected to the database.
+                                </p>
+
+                            </div>
+
+                        </td>
+                    </tr>
+
+                {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- ADD -->
+<dialog id="add_transport_modal" class="modal">
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">Add Relation</h3>
+
+        <form>
+
+            <div class="grid grid-cols-1 gap-4">
+
+                <input type="number" placeholder="Warehouse ID" class="input input-bordered w-full">
+                <input type="number" placeholder="Company ID" class="input input-bordered w-full">
+
+            </div>
+
+            <div class="modal-action">
+                <button type="button" class="btn" onclick="add_transport_modal.close()">Cancel</button>
+                <button type="submit" class="btn btn-neutral">Save</button>
+            </div>
+
+        </form>
+
+    </div>
+</dialog>
+
+<!-- UPDATE -->
+<dialog id="update_transport_modal" class="modal">
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">Update Relation</h3>
+
+        <input type="number" placeholder="Warehouse ID" class="input input-bordered w-full mb-2">
+        <input type="number" placeholder="Company ID" class="input input-bordered w-full mb-4">
+
+        <div class="modal-action">
+            <button class="btn" onclick="update_transport_modal.close()">Cancel</button>
+            <button class="btn btn-neutral">Update</button>
+        </div>
+
+    </div>
+</dialog>
+
+<!-- DELETE -->
+<dialog id="delete_transport_modal" class="modal">
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">Delete Relation</h3>
+
+        <input type="number" placeholder="Warehouse ID" class="input input-bordered w-full">
+
+        <div class="modal-action">
+            <button class="btn" onclick="delete_transport_modal.close()">Cancel</button>
+            <button class="btn btn-error">Delete</button>
+        </div>
+
+    </div>
+</dialog>
+
+<!-- DETAILS -->
+<dialog id="transport_details_modal" class="modal">
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">Relation Details</h3>
+
+        <div class="grid grid-cols-2 gap-4">
+
+            <div><strong>Warehouse ID:</strong></div>
+            <div>...</div>
+
+            <div><strong>Company ID:</strong></div>
+            <div>...</div>
+
+        </div>
+
+        <div class="modal-action">
+            <button class="btn" onclick="transport_details_modal.close()">Close</button>
+        </div>
+
+    </div>
+</dialog>
+
+{% endblock %}

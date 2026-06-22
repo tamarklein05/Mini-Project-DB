@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+
+{% block title %}
+Shipping Companies
+{% endblock %}
+
+{% block content %}
+
+<div class="flex justify-between items-start mb-8">
+
+    <div>
+
+        <h1 class="text-4xl font-bold">
+            Shipping Companies
+        </h1>
+
+        <p class="text-base-content/70 mt-2">
+            Manage shipping company records in the system.
+        </p>
+
+    </div>
+
+    <div class="flex gap-3">
+
+        <button
+            class="btn btn-neutral"
+            onclick="add_shipping_company_modal.showModal()">
+
+            Add Shipping Company
+
+        </button>
+
+        <button
+            class="btn btn-outline"
+            onclick="update_shipping_company_modal.showModal()">
+
+            Update Shipping Company
+
+        </button>
+
+        <button
+            class="btn btn-outline"
+            onclick="delete_shipping_company_modal.showModal()">
+
+            Delete Shipping Company
+
+        </button>
+
+    </div>
+
+</div>
+
+<div class="mb-4">
+
+    <span class="font-semibold">
+        Total Shipping Companies:
+    </span>
+
+    <span>
+        {{ total_shipping_companies }}
+    </span>
+
+</div>
+
+<div class="card bg-base-100 shadow-xl">
+
+    <div class="card-body">
+
+        <div class="overflow-x-auto">
+
+            <table class="table table-zebra">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Company Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Vehicle Type</th>
+                        <th>Status</th>
+                        <th>Contract Number</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% if shipping_companies %}
+
+                        {% for item in shipping_companies %}
+
+                        <tr
+                            class="cursor-pointer hover:bg-base-200"
+                            onclick="shipping_company_details_modal.showModal()">
+
+                            <td>{{ item.shipping_company_name }}</td>
+                            <td>{{ item.contact_phone }}</td>
+                            <td>{{ item.email }}</td>
+                            <td>{{ item.vehicle_type }}</td>
+                            <td>{{ item.status }}</td>
+                            <td>{{ item.contract_number }}</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <tr>
+
+                            <td colspan="6" class="text-center py-12">
+
+                                <div class="flex flex-col items-center gap-4">
+
+                                    <span class="text-6xl">
+                                        🚚
+                                    </span>
+
+                                    <h3 class="font-bold text-xl">
+                                        No Shipping Company Records Found
+                                    </h3>
+
+                                    <p class="text-base-content/60">
+                                        Shipping company records will appear here once connected to the database.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ADD SHIPPING COMPANY -->
+
+<dialog id="add_shipping_company_modal" class="modal">
+
+    <div class="modal-box max-w-5xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Add Shipping Company
+        </h3>
+
+        <form>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <input
+                    type="text"
+                    placeholder="Company Name"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    placeholder="Contact Phone"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="email"
+                    placeholder="Email"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="text"
+                    placeholder="Vehicle Type"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="text"
+                    placeholder="Status"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    placeholder="Contract Number"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="text"
+                    placeholder="Service Regions (JSON)"
+                    class="input input-bordered w-full md:col-span-2">
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="add_shipping_company_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
+                    Save
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+<!-- UPDATE SHIPPING COMPANY -->
+
+<dialog id="update_shipping_company_modal" class="modal">
+
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">
+            Update Shipping Company
+        </h3>
+
+        <input
+            type="number"
+            placeholder="Shipping Company ID"
+            class="input input-bordered w-full mb-4">
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="update_shipping_company_modal.close()">
+
+                Cancel
+
+            </button>
+
+            <button class="btn btn-neutral">
+                Update
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- DELETE SHIPPING COMPANY -->
+
+<dialog id="delete_shipping_company_modal" class="modal">
+
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">
+            Delete Shipping Company
+        </h3>
+
+        <input
+            type="number"
+            placeholder="Shipping Company ID"
+            class="input input-bordered w-full">
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="delete_shipping_company_modal.close()">
+
+                Cancel
+
+            </button>
+
+            <button class="btn btn-error">
+                Delete
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- DETAILS -->
+
+<dialog id="shipping_company_details_modal" class="modal">
+
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">
+            Shipping Company Details
+        </h3>
+
+        <div class="grid grid-cols-2 gap-4">
+
+            <div><strong>Company Name:</strong></div>
+            <div>...</div>
+
+            <div><strong>Phone:</strong></div>
+            <div>...</div>
+
+            <div><strong>Email:</strong></div>
+            <div>...</div>
+
+            <div><strong>Vehicle Type:</strong></div>
+            <div>...</div>
+
+            <div><strong>Status:</strong></div>
+            <div>...</div>
+
+            <div><strong>Contract Number:</strong></div>
+            <div>...</div>
+
+        </div>
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="shipping_company_details_modal.close()">
+
+                Close
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+{% endblock %}

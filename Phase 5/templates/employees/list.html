@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+
+{% block title %}
+Employees
+{% endblock %}
+
+{% block content %}
+
+<div class="flex justify-between items-start mb-8">
+
+    <div>
+
+        <h1 class="text-4xl font-bold">
+            Employees
+        </h1>
+
+        <p class="text-base-content/70 mt-2">
+            Manage employee records in the system.
+        </p>
+
+    </div>
+
+    <div class="flex gap-3">
+
+        <button
+            class="btn btn-neutral"
+            onclick="add_employee_modal.showModal()">
+
+            Add Employee
+
+        </button>
+
+        <button
+            class="btn btn-outline"
+            onclick="update_employee_modal.showModal()">
+
+            Update Employee
+
+        </button>
+
+        <button
+            class="btn btn-outline"
+            onclick="delete_employee_modal.showModal()">
+
+            Delete Employee
+
+        </button>
+
+    </div>
+
+</div>
+
+<div class="mb-4">
+
+    <span class="font-semibold">
+        Total Employees:
+    </span>
+
+    <span>
+        {{ total_employees }}
+    </span>
+
+</div>
+
+<div class="card bg-base-100 shadow-xl">
+
+    <div class="card-body">
+
+        <div class="overflow-x-auto">
+
+            <table class="table table-zebra">
+
+                <thead>
+
+                    <tr>
+
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Hire Date</th>
+                        <th>Status</th>
+                        <th>Salary</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% if employee %}
+
+                        {% for item in employee %}
+
+                        <tr
+                            class="cursor-pointer hover:bg-base-200"
+                            onclick="employee_details_modal.showModal()">
+
+                            <td>{{ item.first_name }}</td>
+                            <td>{{ item.last_name }}</td>
+                            <td>{{ item.phone }}</td>
+                            <td>{{ item.email }}</td>
+                            <td>{{ item.hire_date }}</td>
+                            <td>{{ item.status }}</td>
+                            <td>{{ item.salary }}</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <tr>
+
+                            <td colspan="7" class="text-center py-12">
+
+                                <div class="flex flex-col items-center gap-4">
+
+                                    <span class="text-6xl">
+                                        👨‍💼
+                                    </span>
+
+                                    <h3 class="font-bold text-xl">
+                                        No Employee Records Found
+                                    </h3>
+
+                                    <p class="text-base-content/60">
+                                        Employee records will appear here once connected to the database.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ADD EMPLOYEE -->
+
+<dialog id="add_employee_modal" class="modal">
+
+    <div class="modal-box max-w-5xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Add Employee
+        </h3>
+
+        <form>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <input type="text" placeholder="First Name" class="input input-bordered w-full">
+                <input type="text" placeholder="Last Name" class="input input-bordered w-full">
+
+                <input type="text" placeholder="Phone" class="input input-bordered w-full">
+                <input type="email" placeholder="Email" class="input input-bordered w-full">
+
+                <input type="date" class="input input-bordered w-full">
+
+                <input type="text" placeholder="Status" class="input input-bordered w-full">
+
+                <input type="number" step="0.01" placeholder="Salary" class="input input-bordered w-full">
+
+                <input type="number" step="0.01" placeholder="Hours Work" class="input input-bordered w-full">
+
+                <input type="number" placeholder="Branch ID" class="input input-bordered w-full">
+
+                <input type="text" placeholder="City Name" class="input input-bordered w-full">
+
+                <input type="number" placeholder="City ID" class="input input-bordered w-full">
+
+                <input type="number" placeholder="Work ID" class="input input-bordered w-full">
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="add_employee_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
+                    Save
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+<!-- UPDATE EMPLOYEE -->
+
+<dialog id="update_employee_modal" class="modal">
+
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">
+            Update Employee
+        </h3>
+
+        <input
+            type="number"
+            placeholder="Employee ID"
+            class="input input-bordered w-full mb-4">
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="update_employee_modal.close()">
+
+                Cancel
+
+            </button>
+
+            <button class="btn btn-neutral">
+                Update
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- DELETE EMPLOYEE -->
+
+<dialog id="delete_employee_modal" class="modal">
+
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">
+            Delete Employee
+        </h3>
+
+        <input
+            type="number"
+            placeholder="Employee ID"
+            class="input input-bordered w-full">
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="delete_employee_modal.close()">
+
+                Cancel
+
+            </button>
+
+            <button class="btn btn-error">
+                Delete
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- EMPLOYEE DETAILS -->
+
+<dialog id="employee_details_modal" class="modal">
+
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">
+            Employee Details
+        </h3>
+
+        <div class="grid grid-cols-2 gap-4">
+
+            <div><strong>First Name:</strong></div>
+            <div>...</div>
+
+            <div><strong>Last Name:</strong></div>
+            <div>...</div>
+
+            <div><strong>Phone:</strong></div>
+            <div>...</div>
+
+            <div><strong>Email:</strong></div>
+            <div>...</div>
+
+            <div><strong>Status:</strong></div>
+            <div>...</div>
+
+            <div><strong>Salary:</strong></div>
+            <div>...</div>
+
+        </div>
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="employee_details_modal.close()">
+
+                Close
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+{% endblock %}

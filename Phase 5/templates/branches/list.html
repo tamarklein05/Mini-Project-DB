@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}
+Branches
+{% endblock %}
+
+{% block content %}
+
+<div class="flex justify-between items-start mb-8">
+
+    <div>
+        <h1 class="text-4xl font-bold">
+            Branches
+        </h1>
+
+        <p class="text-base-content/70 mt-2">
+            Manage branch records in the system.
+        </p>
+    </div>
+
+    <div class="flex gap-3">
+
+        <button class="btn btn-neutral" onclick="add_branch_modal.showModal()">
+            Add Branch
+        </button>
+
+        <button class="btn btn-outline" onclick="update_branch_modal.showModal()">
+            Update Branch
+        </button>
+
+        <button class="btn btn-outline" onclick="delete_branch_modal.showModal()">
+            Delete Branch
+        </button>
+
+    </div>
+
+</div>
+
+<div class="mb-4">
+    <span class="font-semibold">Total Branches:</span>
+    <span>{{ total_branches }}</span>
+</div>
+
+<div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+
+        <div class="overflow-x-auto">
+
+            <table class="table table-zebra">
+
+                <thead>
+                    <tr>
+                        <th>Branch Name</th>
+                        <th>Branch Address</th>
+                        <th>Phone</th>
+                        <th>City Name</th>
+                        <th>Opening Date</th>
+                        <th>Work ID</th>
+                        <th>City ID</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% if branch %}
+
+                        {% for item in branch %}
+
+                        <tr class="cursor-pointer hover:bg-base-200"
+                            onclick="branch_details_modal.showModal()">
+
+                            <td>{{ item.branch_name }}</td>
+                            <td>{{ item.branch_address }}</td>
+                            <td>{{ item.phone }}</td>
+                            <td>{{ item.city_name }}</td>
+                            <td>{{ item.opening_date }}</td>
+                            <td>{{ item.work_id }}</td>
+                            <td>{{ item.city_id }}</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <tr>
+                            <td colspan="7" class="text-center py-12">
+
+                                <div class="flex flex-col items-center gap-4">
+
+                                    <span class="text-6xl">🏢</span>
+
+                                    <h3 class="font-bold text-xl">
+                                        No Branch Records Found
+                                    </h3>
+
+                                    <p class="text-base-content/60">
+                                        Branch records will appear here once connected to the database.
+                                    </p>
+
+                                </div>
+
+                            </td>
+                        </tr>
+
+                    {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- ADD BRANCH -->
+<dialog id="add_branch_modal" class="modal">
+    <div class="modal-box max-w-4xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Add Branch
+        </h3>
+
+        <form>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <input type="text" placeholder="Branch Name" class="input input-bordered w-full">
+                <input type="text" placeholder="Branch Address" class="input input-bordered w-full">
+                <input type="text" placeholder="Phone" class="input input-bordered w-full">
+                <input type="text" placeholder="City Name" class="input input-bordered w-full">
+                <input type="date" class="input input-bordered w-full">
+                <input type="number" placeholder="Work ID" class="input input-bordered w-full">
+                <input type="number" placeholder="City ID" class="input input-bordered w-full">
+
+            </div>
+
+            <div class="modal-action">
+                <button type="button" class="btn" onclick="add_branch_modal.close()">Cancel</button>
+                <button type="submit" class="btn btn-neutral">Save</button>
+            </div>
+
+        </form>
+
+    </div>
+</dialog>
+
+<!-- UPDATE BRANCH -->
+<dialog id="update_branch_modal" class="modal">
+    <div class="modal-box">
+        <h3 class="font-bold text-xl mb-6">
+            Update Branch
+        </h3>
+
+        <input type="number" placeholder="Branch ID" class="input input-bordered w-full mb-4">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <input type="text" placeholder="Branch Name" class="input input-bordered w-full">
+            <input type="text" placeholder="Branch Address" class="input input-bordered w-full">
+            <input type="text" placeholder="Phone" class="input input-bordered w-full">
+            <input type="text" placeholder="City Name" class="input input-bordered w-full">
+            <input type="date" class="input input-bordered w-full">
+            <input type="number" placeholder="Work ID" class="input input-bordered w-full">
+            <input type="number" placeholder="City ID" class="input input-bordered w-full">
+
+        </div>
+
+        <div class="modal-action">
+            <button class="btn" onclick="update_branch_modal.close()">Cancel</button>
+            <button class="btn btn-neutral">Update</button>
+        </div>
+    </div>
+</dialog>
+
+<!-- DELETE BRANCH -->
+<dialog id="delete_branch_modal" class="modal">
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">
+            Delete Branch
+        </h3>
+
+        <input type="number" placeholder="Branch ID" class="input input-bordered w-full">
+
+        <div class="modal-action">
+            <button class="btn" onclick="delete_branch_modal.close()">Cancel</button>
+            <button class="btn btn-error">Delete</button>
+        </div>
+
+    </div>
+</dialog>
+
+<!-- DETAILS -->
+<dialog id="branch_details_modal" class="modal">
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">
+            Branch Details
+        </h3>
+
+        <div class="grid grid-cols-2 gap-4">
+
+            <div><strong>Branch Name:</strong></div><div>...</div>
+            <div><strong>Address:</strong></div><div>...</div>
+            <div><strong>Phone:</strong></div><div>...</div>
+            <div><strong>City:</strong></div><div>...</div>
+            <div><strong>Opening Date:</strong></div><div>...</div>
+            <div><strong>Work ID:</strong></div><div>...</div>
+            <div><strong>City ID:</strong></div><div>...</div>
+
+        </div>
+
+        <div class="modal-action">
+            <button class="btn" onclick="branch_details_modal.close()">Close</button>
+        </div>
+
+    </div>
+</dialog>
+
+{% endblock %}
