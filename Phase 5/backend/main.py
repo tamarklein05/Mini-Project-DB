@@ -25,13 +25,7 @@ def dashboard(request: Request):
         "shipping_companies": "-"
     }
 
-    return templates.TemplateResponse(
-        "dashboard.html",
-        {
-            "request": request,
-            "stats": stats
-        }
-    )
+    return templates.TemplateResponse(request, "dashboard.html", {"key": "value"})
 
 @app.get("/products")
 def products(request: Request):
@@ -66,5 +60,17 @@ def warehouses(request: Request):
             "request": request,
             "warehouses": [],
             "total_warehouses": "-"
+        }
+    )
+
+@app.get("/inventory")
+def inventory(request: Request):
+
+    return templates.TemplateResponse(
+        "inventory/list.html",
+        {
+            "request": request,
+            "inventory": [],
+            "total_inventory": "-"
         }
     )
