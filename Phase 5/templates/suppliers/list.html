@@ -1,0 +1,474 @@
+{% extends "base.html" %}
+
+{% block title %}
+Suppliers
+{% endblock %}
+
+{% block content %}
+
+<div class="flex justify-between items-start mb-8">
+
+    <div>
+
+        <h1 class="text-4xl font-bold">
+            Suppliers
+        </h1>
+
+        <p class="text-base-content/70 mt-2">
+            Manage suppliers in the logistics management system.
+        </p>
+
+    </div>
+
+    <div class="flex gap-3">
+
+        <button
+            class="btn btn-neutral"
+            onclick="add_supplier_modal.showModal()">
+
+            Add Supplier
+
+        </button>
+
+        <button
+            class="btn btn-outline"
+            onclick="update_supplier_modal.showModal()">
+
+            Update Supplier
+
+        </button>
+
+        <button
+            class="btn btn-outline"
+            onclick="delete_supplier_modal.showModal()">
+
+            Delete Supplier
+
+        </button>
+
+    </div>
+
+</div>
+
+<div class="mb-4">
+
+    <span class="font-semibold">
+        Total Suppliers:
+    </span>
+
+    <span>
+        {{ total_suppliers }}
+    </span>
+
+</div>
+
+<div class="card bg-base-100 shadow-xl">
+
+    <div class="card-body">
+
+        <div class="overflow-x-auto">
+
+            <table class="table table-zebra">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Company Name</th>
+                        <th>Contact Person</th>
+                        <th>Phone</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th>City</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% if suppliers %}
+
+                        {% for supplier in suppliers %}
+
+                        <tr
+                            class="cursor-pointer hover:bg-base-200"
+                            onclick="supplier_details_modal.showModal()">
+
+                            <td>{{ supplier.company_name }}</td>
+                            <td>{{ supplier.contact_person }}</td>
+                            <td>{{ supplier.phone }}</td>
+                            <td>{{ supplier.email }}</td>
+                            <td>{{ supplier.status }}</td>
+                            <td>{{ supplier.city_name }}</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <tr>
+
+                            <td colspan="6" class="text-center py-12">
+
+                                <div class="flex flex-col items-center gap-4">
+
+                                    <span class="text-6xl">
+                                        🚚
+                                    </span>
+
+                                    <h3 class="font-bold text-xl">
+                                        No Suppliers Found
+                                    </h3>
+
+                                    <p class="text-base-content/60">
+                                        Suppliers will appear here once connected to the database.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ADD SUPPLIER -->
+
+<dialog id="add_supplier_modal" class="modal">
+
+    <div class="modal-box max-w-4xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Add Supplier
+        </h3>
+
+        <form>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <input
+                    type="text"
+                    placeholder="Company Name"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="text"
+                    placeholder="Contact Person"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    placeholder="Phone"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="email"
+                    placeholder="Email"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="text"
+                    placeholder="Address"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    placeholder="Tax ID"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="text"
+                    placeholder="Payment Terms"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="text"
+                    placeholder="Website"
+                    class="input input-bordered w-full">
+
+                <select class="select select-bordered w-full">
+
+                    <option disabled selected>
+                        Select Status
+                    </option>
+
+                    <option value="active">
+                        Active
+                    </option>
+
+                    <option value="inactive">
+                        Inactive
+                    </option>
+
+                    <option value="on_leave">
+                        On Leave
+                    </option>
+
+                </select>
+
+                <input
+                    type="number"
+                    placeholder="City ID"
+                    class="input input-bordered w-full">
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="add_supplier_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
+                    Save
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+<!-- UPDATE SUPPLIER -->
+
+<dialog id="update_supplier_modal" class="modal">
+
+    <div class="modal-box max-w-4xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Update Supplier
+        </h3>
+
+        <input
+            type="number"
+            placeholder="Enter Supplier ID and press Enter"
+            class="input input-bordered w-full mb-6"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();}">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <input
+                type="text"
+                placeholder="Company Name"
+                class="input input-bordered w-full">
+
+            <input
+                type="text"
+                placeholder="Contact Person"
+                class="input input-bordered w-full">
+
+            <input
+                type="number"
+                placeholder="Phone"
+                class="input input-bordered w-full">
+
+            <input
+                type="email"
+                placeholder="Email"
+                class="input input-bordered w-full">
+
+            <input
+                type="text"
+                placeholder="Address"
+                class="input input-bordered w-full">
+
+            <input
+                type="number"
+                placeholder="Tax ID"
+                class="input input-bordered w-full">
+
+            <input
+                type="text"
+                placeholder="Payment Terms"
+                class="input input-bordered w-full">
+
+            <input
+                type="text"
+                placeholder="Website"
+                class="input input-bordered w-full">
+
+            <select class="select select-bordered w-full">
+
+                <option disabled selected>
+                    Select Status
+                </option>
+
+                <option value="active">
+                    Active
+                </option>
+
+                <option value="inactive">
+                    Inactive
+                </option>
+
+                <option value="on_leave">
+                    On Leave
+                </option>
+
+            </select>
+
+            <input
+                type="number"
+                placeholder="City ID"
+                class="input input-bordered w-full">
+
+        </div>
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="update_supplier_modal.close()">
+
+                Cancel
+
+            </button>
+
+            <button
+                class="btn btn-neutral">
+
+                Update
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- DELETE SUPPLIER -->
+
+<dialog id="delete_supplier_modal" class="modal">
+
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">
+            Delete Supplier
+        </h3>
+
+        <input
+            type="number"
+            placeholder="Supplier ID"
+            class="input input-bordered w-full">
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="delete_supplier_modal.close()">
+
+                Cancel
+
+            </button>
+
+            <button
+                class="btn btn-error">
+
+                Delete
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- SUPPLIER DETAILS -->
+
+<dialog id="supplier_details_modal" class="modal">
+
+    <div class="modal-box max-w-4xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Supplier Details
+        </h3>
+
+        <div class="grid grid-cols-2 gap-4">
+
+            <div><strong>Company Name:</strong></div>
+            <div>...</div>
+
+            <div><strong>Contact Person:</strong></div>
+            <div>...</div>
+
+            <div><strong>Phone:</strong></div>
+            <div>...</div>
+
+            <div><strong>Email:</strong></div>
+            <div>...</div>
+
+            <div><strong>Address:</strong></div>
+            <div>...</div>
+
+            <div><strong>Tax ID:</strong></div>
+            <div>...</div>
+
+            <div><strong>Payment Terms:</strong></div>
+            <div>...</div>
+
+            <div><strong>Website:</strong></div>
+            <div>...</div>
+
+            <div><strong>Status:</strong></div>
+            <div>...</div>
+
+            <div><strong>City:</strong></div>
+            <div>...</div>
+
+        </div>
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="supplier_details_modal.close()">
+
+                Close
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<div id="toast-container"
+     class="toast toast-top toast-end hidden">
+
+    <div class="alert alert-success">
+
+        <span>
+            Operation completed successfully
+        </span>
+
+    </div>
+
+</div>
+
+{% endblock %}

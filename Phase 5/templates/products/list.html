@@ -1,0 +1,479 @@
+{% extends "base.html" %}
+
+{% block title %}
+Products
+{% endblock %}
+
+{% block content %}
+
+<div class="flex justify-between items-start mb-8">
+
+    <div>
+
+        <h1 class="text-4xl font-bold">
+            Products
+        </h1>
+
+        <p class="text-base-content/70 mt-2">
+            Manage products in the logistics management system.
+        </p>
+
+    </div>
+
+    <div class="flex gap-3">
+
+        <button
+            class="btn btn-neutral"
+            onclick="add_product_modal.showModal()">
+
+            Add Product
+
+        </button>
+
+        <button
+            class="btn btn-outline"
+            onclick="update_product_modal.showModal()">
+
+            Update Product
+
+        </button>
+
+        <button
+            class="btn btn-outline"
+            onclick="delete_product_modal.showModal()">
+
+            Delete Product
+
+        </button>
+
+    </div>
+
+</div>
+
+<div class="mb-4">
+
+    <span class="font-semibold">
+        Total Products:
+    </span>
+
+    <span>
+        {{ total_products }}
+    </span>
+
+</div>
+
+<div class="card bg-base-100 shadow-xl">
+
+    <div class="card-body">
+
+        <div class="overflow-x-auto">
+
+            <table class="table table-zebra">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Product Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>SKU</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% if products %}
+
+                        {% for product in products %}
+
+                        <tr
+                            class="cursor-pointer hover:bg-base-200"
+                            onclick="product_details_modal.showModal()">
+
+                            <td>{{ product.product_name }}</td>
+                            <td>{{ product.category }}</td>
+                            <td>{{ product.price }}</td>
+                            <td>{{ product.status }}</td>
+                            <td>{{ product.sku }}</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <tr>
+
+                            <td colspan="5" class="text-center py-12">
+
+                                <div class="flex flex-col items-center gap-4">
+
+                                    <span class="text-6xl">
+                                        📦
+                                    </span>
+
+                                    <h3 class="font-bold text-xl">
+                                        No Products Found
+                                    </h3>
+
+                                    <p class="text-base-content/60">
+                                        Products will appear here once connected to the database.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ADD PRODUCT -->
+
+<dialog id="add_product_modal" class="modal">
+
+    <div class="modal-box max-w-3xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Add Product
+        </h3>
+
+        <form>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <input
+                    type="text"
+                    placeholder="Product Name"
+                    class="input input-bordered w-full">
+
+                <select class="select select-bordered w-full">
+
+                    <option disabled selected>
+                        Select Category
+                    </option>
+
+                    <option value="sports">Sports</option>
+                    <option value="casual">Casual</option>
+                    <option value="formal">Formal</option>
+                    <option value="slippers">Slippers</option>
+
+                </select>
+
+                <input
+                    type="number"
+                    step="0.01"
+                    placeholder="Price"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="text"
+                    placeholder="Size Range"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="text"
+                    placeholder="SKU"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="text"
+                    placeholder="Barcode"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    step="0.01"
+                    placeholder="Weight"
+                    class="input input-bordered w-full">
+
+                <select class="select select-bordered w-full">
+
+                    <option disabled selected>
+                        Select Status
+                    </option>
+
+                    <option value="available">
+                        Available
+                    </option>
+
+                    <option value="discontinued">
+                        Discontinued
+                    </option>
+
+                    <option value="out_of_stock">
+                        Out Of Stock
+                    </option>
+
+                </select>
+
+            </div>
+
+            <textarea
+                class="textarea textarea-bordered w-full mt-4"
+                rows="4"
+                placeholder="Description"></textarea>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="add_product_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
+                    Save
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+<!-- UPDATE PRODUCT -->
+
+<dialog id="update_product_modal" class="modal">
+
+    <div class="modal-box max-w-3xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Update Product
+        </h3>
+
+        <input
+            type="number"
+            placeholder="Enter Product ID and press Enter"
+            class="input input-bordered w-full mb-6"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();}">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <input
+                type="text"
+                placeholder="Product Name"
+                class="input input-bordered w-full">
+
+            <select class="select select-bordered w-full">
+
+                <option disabled selected>
+                    Select Category
+                </option>
+
+                <option value="sports">Sports</option>
+                <option value="casual">Casual</option>
+                <option value="formal">Formal</option>
+                <option value="slippers">Slippers</option>
+
+            </select>
+
+            <input
+                type="number"
+                step="0.01"
+                placeholder="Price"
+                class="input input-bordered w-full">
+
+            <input
+                type="text"
+                placeholder="Size Range"
+                class="input input-bordered w-full">
+
+            <input
+                type="text"
+                placeholder="SKU"
+                class="input input-bordered w-full">
+
+            <input
+                type="text"
+                placeholder="Barcode"
+                class="input input-bordered w-full">
+
+            <input
+                type="number"
+                step="0.01"
+                placeholder="Weight"
+                class="input input-bordered w-full">
+
+            <select class="select select-bordered w-full">
+
+                <option disabled selected>
+                    Select Status
+                </option>
+
+                <option value="available">
+                    Available
+                </option>
+
+                <option value="discontinued">
+                    Discontinued
+                </option>
+
+                <option value="out_of_stock">
+                    Out Of Stock
+                </option>
+
+            </select>
+
+        </div>
+
+        <textarea
+            class="textarea textarea-bordered w-full mt-4"
+            rows="4"
+            placeholder="Description"></textarea>
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="update_product_modal.close()">
+
+                Cancel
+
+            </button>
+
+            <button
+                class="btn btn-neutral">
+
+                Update
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- DELETE PRODUCT -->
+
+<dialog id="delete_product_modal" class="modal">
+
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">
+            Delete Product
+        </h3>
+
+        <input
+            type="number"
+            placeholder="Product ID"
+            class="input input-bordered w-full">
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="delete_product_modal.close()">
+
+                Cancel
+
+            </button>
+
+            <button
+                class="btn btn-error">
+
+                Delete
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- PRODUCT DETAILS -->
+
+<dialog id="product_details_modal" class="modal">
+
+    <div class="modal-box max-w-3xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Product Details
+        </h3>
+
+        <div class="grid grid-cols-2 gap-4">
+
+            <div><strong>Product Name:</strong></div>
+            <div>...</div>
+
+            <div><strong>Category:</strong></div>
+            <div>...</div>
+
+            <div><strong>Price:</strong></div>
+            <div>...</div>
+
+            <div><strong>Size Range:</strong></div>
+            <div>...</div>
+
+            <div><strong>SKU:</strong></div>
+            <div>...</div>
+
+            <div><strong>Barcode:</strong></div>
+            <div>...</div>
+
+            <div><strong>Weight:</strong></div>
+            <div>...</div>
+
+            <div><strong>Status:</strong></div>
+            <div>...</div>
+
+            <div><strong>Description:</strong></div>
+            <div>...</div>
+
+        </div>
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="product_details_modal.close()">
+
+                Close
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<div id="toast-container"
+     class="toast toast-top toast-end hidden">
+
+    <div class="alert alert-success">
+
+        <span>
+            Operation completed successfully
+        </span>
+
+    </div>
+
+</div>
+
+{% endblock %}

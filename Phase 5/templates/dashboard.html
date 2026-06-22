@@ -1,0 +1,199 @@
+{% extends "base.html" %}
+
+{% block title %}
+Home
+{% endblock %}
+
+{% block content %}
+
+<div class="mb-8">
+
+    <h1 class="text-4xl font-bold">
+        Logistics Management System
+    </h1>
+
+    <p class="text-base-content/70 mt-2">
+        Manage products, suppliers, warehouses, inventory and shipments from a single platform.
+    </p>
+
+</div>
+
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+
+    <!-- KPI CARDS -->
+
+    <div class="xl:col-span-2">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+            <!-- Products -->
+
+            <div class="stat bg-base-100 rounded-box shadow">
+
+                <div class="stat-title">
+                    Products
+                </div>
+
+                <div class="stat-value">
+                    {% if stats %}
+                        {{ stats.products }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <!-- Suppliers -->
+
+            <div class="stat bg-base-100 rounded-box shadow">
+
+                <div class="stat-title">
+                    Suppliers
+                </div>
+
+                <div class="stat-value">
+                    {% if stats %}
+                        {{ stats.suppliers }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <!-- Warehouses -->
+
+            <div class="stat bg-base-100 rounded-box shadow">
+
+                <div class="stat-title">
+                    Warehouses
+                </div>
+
+                <div class="stat-value">
+                    {% if stats %}
+                        {{ stats.warehouses }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <!-- Shipments -->
+
+            <div class="stat bg-base-100 rounded-box shadow">
+
+                <div class="stat-title">
+                    Shipments
+                </div>
+
+                <div class="stat-value">
+                    {% if stats %}
+                        {{ stats.shipments }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <!-- Employees -->
+
+            <div class="stat bg-base-100 rounded-box shadow">
+
+                <div class="stat-title">
+                    Employees
+                </div>
+
+                <div class="stat-value">
+                    {% if stats %}
+                        {{ stats.employees }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <!-- Shipping Companies -->
+
+            <div class="stat bg-base-100 rounded-box shadow">
+
+                <div class="stat-title">
+                    Shipping Companies
+                </div>
+
+                <div class="stat-value">
+                    {% if stats %}
+                        {{ stats.shipping_companies }}
+                    {% else %}
+                        -
+                    {% endif %}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- PIE CHART -->
+
+    <div class="card bg-base-100 shadow-xl h-full">
+
+        <div class="card-body">
+
+            <h2 class="card-title">
+                Shipment Status Distribution
+            </h2>
+
+            <div class="flex items-center justify-center grow">
+
+                <div class="text-center">
+
+                    <div class="text-6xl mb-4">
+                        📊
+                    </div>
+
+                    <div class="text-base-content/60">
+                        Chart will be displayed here
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- NOTIFICATIONS -->
+
+<div class="mt-8">
+
+    <div class="card bg-base-100 shadow-xl">
+
+        <div class="card-body">
+
+            <h2 class="card-title">
+                Notifications
+            </h2>
+
+            <div class="alert">
+
+                <span>
+                    No notifications available.
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

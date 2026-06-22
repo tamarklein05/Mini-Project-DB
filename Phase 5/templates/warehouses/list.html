@@ -1,0 +1,375 @@
+{% extends "base.html" %}
+
+{% block title %}
+Warehouses
+{% endblock %}
+
+{% block content %}
+
+<div class="flex justify-between items-start mb-8">
+
+    <div>
+
+        <h1 class="text-4xl font-bold">
+            Warehouses
+        </h1>
+
+        <p class="text-base-content/70 mt-2">
+            Manage warehouses in the logistics management system.
+        </p>
+
+    </div>
+
+    <div class="flex gap-3">
+
+        <button
+            class="btn btn-neutral"
+            onclick="add_warehouse_modal.showModal()">
+
+            Add Warehouse
+
+        </button>
+
+        <button
+            class="btn btn-outline"
+            onclick="update_warehouse_modal.showModal()">
+
+            Update Warehouse
+
+        </button>
+
+        <button
+            class="btn btn-outline"
+            onclick="delete_warehouse_modal.showModal()">
+
+            Delete Warehouse
+
+        </button>
+
+    </div>
+
+</div>
+
+<div class="mb-4">
+
+    <span class="font-semibold">
+        Total Warehouses:
+    </span>
+
+    <span>
+        {{ total_warehouses }}
+    </span>
+
+</div>
+
+<div class="card bg-base-100 shadow-xl">
+
+    <div class="card-body">
+
+        <div class="overflow-x-auto">
+
+            <table class="table table-zebra">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Warehouse Name</th>
+                        <th>Capacity</th>
+                        <th>Employee</th>
+                        <th>City</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% if warehouses %}
+
+                        {% for warehouse in warehouses %}
+
+                        <tr
+                            class="cursor-pointer hover:bg-base-200"
+                            onclick="warehouse_details_modal.showModal()">
+
+                            <td>{{ warehouse.warehouse_name }}</td>
+                            <td>{{ warehouse.capacity }}</td>
+                            <td>{{ warehouse.employee_name }}</td>
+                            <td>{{ warehouse.city_name }}</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <tr>
+
+                            <td colspan="4" class="text-center py-12">
+
+                                <div class="flex flex-col items-center gap-4">
+
+                                    <span class="text-6xl">
+                                        🏭
+                                    </span>
+
+                                    <h3 class="font-bold text-xl">
+                                        No Warehouses Found
+                                    </h3>
+
+                                    <p class="text-base-content/60">
+                                        Warehouses will appear here once connected to the database.
+                                    </p>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ADD WAREHOUSE -->
+
+<dialog id="add_warehouse_modal" class="modal">
+
+    <div class="modal-box max-w-3xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Add Warehouse
+        </h3>
+
+        <form>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <input
+                    type="text"
+                    placeholder="Warehouse Name"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    placeholder="Capacity"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    placeholder="Employee ID"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    placeholder="City ID"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    placeholder="Work ID"
+                    class="input input-bordered w-full">
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="add_warehouse_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
+                    Save
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+<!-- UPDATE WAREHOUSE -->
+
+<dialog id="update_warehouse_modal" class="modal">
+
+    <div class="modal-box max-w-3xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Update Warehouse
+        </h3>
+
+        <input
+            type="number"
+            placeholder="Enter Warehouse ID and press Enter"
+            class="input input-bordered w-full mb-6"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();}">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <input
+                type="text"
+                placeholder="Warehouse Name"
+                class="input input-bordered w-full">
+
+            <input
+                type="number"
+                placeholder="Capacity"
+                class="input input-bordered w-full">
+
+            <input
+                type="number"
+                placeholder="Employee ID"
+                class="input input-bordered w-full">
+
+            <input
+                type="number"
+                placeholder="City ID"
+                class="input input-bordered w-full">
+
+            <input
+                type="number"
+                placeholder="Work ID"
+                class="input input-bordered w-full">
+
+        </div>
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="update_warehouse_modal.close()">
+
+                Cancel
+
+            </button>
+
+            <button
+                class="btn btn-neutral">
+
+                Update
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- DELETE WAREHOUSE -->
+
+<dialog id="delete_warehouse_modal" class="modal">
+
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">
+            Delete Warehouse
+        </h3>
+
+        <input
+            type="number"
+            placeholder="Warehouse ID"
+            class="input input-bordered w-full">
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="delete_warehouse_modal.close()">
+
+                Cancel
+
+            </button>
+
+            <button
+                class="btn btn-error">
+
+                Delete
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- WAREHOUSE DETAILS -->
+
+<dialog id="warehouse_details_modal" class="modal">
+
+    <div class="modal-box max-w-3xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Warehouse Details
+        </h3>
+
+        <div class="grid grid-cols-2 gap-4">
+
+            <div><strong>Warehouse Name:</strong></div>
+            <div>...</div>
+
+            <div><strong>Capacity:</strong></div>
+            <div>...</div>
+
+            <div><strong>Employee:</strong></div>
+            <div>...</div>
+
+            <div><strong>City:</strong></div>
+            <div>...</div>
+
+            <div><strong>Work ID:</strong></div>
+            <div>...</div>
+
+        </div>
+
+        <div class="modal-action">
+
+            <button
+                class="btn"
+                onclick="warehouse_details_modal.close()">
+
+                Close
+
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<div id="toast-container"
+     class="toast toast-top toast-end hidden">
+
+    <div class="alert alert-success">
+
+        <span>
+            Operation completed successfully
+        </span>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,25 @@
+body {
+    min-height: 100vh;
+}
+
+.menu li a {
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.stat {
+    transition: all 0.2s ease;
+    cursor: default;
+}
+
+.stat:hover {
+    transform: translateY(-3px);
+}
+
+.card {
+    transition: all 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
