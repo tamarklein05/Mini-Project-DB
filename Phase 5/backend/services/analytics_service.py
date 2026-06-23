@@ -1,37 +1,130 @@
 from database import get_connection
 
 
+# =====================================================
+# FUNCTION 1 - STATUS
+# =====================================================
+
 def get_shipments_by_status(status):
+
+    conn = get_connection()
+
+    try:
+        with conn.cursor() as cur:
+
+            cur.execute(
+                "SELECT get_shipments_by_status(%s)",
+                (status,)
+            )
+
+            cursor_name = cur.fetchone()[0]
+
+            cur.execute(
+                f'FETCH ALL FROM "{cursor_name}"'
+            )
+
+            rows = cur.fetchall()
+
+            result = []
+
+            for row in rows:
+                result.append({
+                    "shipment_id": row[0],
+                    "status": row[1],
+                    "tracking_number": row[2],
+                    "expected_arrival_date": row[3],
+                    "actual_arrival_date": row[4],
+                    "notes": row[5],
+                    "shipping_company_name": row[6],
+                    "contact_phone": row[7],
+                    "vehicle_type": row[8]
+                })
+
+            return result
+
+    finally:
+        conn.close()
+
+
+# =====================================================
+# FUNCTION 2 - COMPANY
+# =====================================================
+
+def get_shipments_by_company(company_id):
 
     conn = get_connection()
     cur = conn.cursor()
 
     try:
-        cur.execute("BEGIN")
-
         cur.execute(
-            "SELECT get_shipments_by_status(%s::varchar)",
-            (status,)
+            "SELECT get_shipments_by_company(%s)",
+            (company_id,)
         )
 
         cursor_name = cur.fetchone()[0]
 
-        cur.execute(f'FETCH ALL FROM "{cursor_name}"')
+        # במקום SELECT * FROM cursor
+        cur.execute(
+            f'FETCH ALL FROM "{cursor_name}"'
+        )
+
         rows = cur.fetchall()
 
-        conn.commit()
+        result = []
 
-        return [
-            {
+        for row in rows:
+            result.append({
                 "shipment_id": row[0],
                 "status": row[1],
                 "tracking_number": row[2],
                 "expected_arrival_date": row[3],
                 "actual_arrival_date": row[4],
-                "notes": row[5],
-                "shipping_company_name": row[6],
-                "contact_phone": row[7],
-                "vehicle_type": row[8]
+                "shipping_company_name": row[5],
+                "status_label": row[6]
+            })
+
+        return result
+
+    finally:
+        cur.close()
+        conn.close()
+
+
+# =====================================================
+# QUERY 1 - TOP CATEGORY PER REGION
+# =====================================================
+
+def get_top_category_per_region():
+
+    conn = get_connection()
+    cur = conn.cursor()
+
+    try:
+        cur.execute("""
+            SELECT DISTINCT ON (c.region)
+                c.region,
+                p.category,
+                SUM(i.quantity) AS total_quantity
+            FROM city c
+            JOIN warehouse w
+                ON c.city_name = w.city_name
+            JOIN inventory i
+                ON w.warehouse_id = i.warehouse_id
+            JOIN product p
+                ON i.product_id = p.product_id
+            GROUP BY c.region, p.category
+            ORDER BY c.region,
+                     total_quantity DESC,
+                     p.category ASC
+        """)
+
+        rows = cur.fetchall()
+
+        return [
+            {
+                "region": row[0],
+                "category": row[1],
+                "quantity": row[2]
             }
             for row in rows
         ]
@@ -41,35 +134,42 @@ def get_shipments_by_status(status):
         conn.close()
 
 
-def get_shipments_by_company(company_id):
+# =====================================================
+# QUERY 2 - EMPLOYEE HIRING STATS
+# =====================================================
+
+def get_employee_hiring_stats():
 
     conn = get_connection()
     cur = conn.cursor()
 
     try:
-        cur.execute("BEGIN")
+        cur.execute("""
+            SELECT
+                b.branch_id,
+                b.city_name,
+                EXTRACT(YEAR FROM e.hire_date) AS hire_year,
+                COUNT(e.employee_id) AS employees_hired
+            FROM branch b
+            JOIN employee e
+                ON b.branch_id = e.branch_id
+            GROUP BY
+                b.branch_id,
+                b.city_name,
+                hire_year
+            ORDER BY
+                hire_year DESC,
+                employees_hired DESC
+        """)
 
-        cur.execute(
-            "SELECT get_shipments_by_company(%s::int)",
-            (company_id,)
-        )
-
-        cursor_name = cur.fetchone()[0]
-
-        cur.execute(f'FETCH ALL FROM "{cursor_name}"')
         rows = cur.fetchall()
-
-        conn.commit()
 
         return [
             {
-                "shipment_id": row[0],
-                "status": row[1],
-                "tracking_number": row[2],
-                "expected_arrival_date": row[3],
-                "actual_arrival_date": row[4],
-                "shipping_company_name": row[5],
-                "status_label": row[6]
+                "branch_id": row[0],
+                "city_name": row[1],
+                "hire_year": row[2],
+                "employees_hired": row[3]
             }
             for row in rows
         ]
