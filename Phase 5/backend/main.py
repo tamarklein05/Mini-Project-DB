@@ -33,6 +33,7 @@ from routers.work_at_router import (
 from routers.shipment_router import (
     router as shipment_router
 )
+from routers.analytics_router import router as analytics_router
 
 app = FastAPI(title="Logistics Management System")
 
@@ -50,6 +51,7 @@ app.include_router(transports_router)
 app.include_router(warehouse_router)
 app.include_router(work_at_router)
 app.include_router(shipment_router)
+app.include_router(analytics_router)
 app.mount(
     "/static",
     StaticFiles(directory="../static"),

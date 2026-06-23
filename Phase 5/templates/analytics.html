@@ -1,0 +1,228 @@
+{% extends "base.html" %}
+
+{% block title %}
+Analytics
+{% endblock %}
+
+{% block content %}
+
+<div class="mb-8">
+
+    <h1 class="text-4xl font-bold">
+        Analytics Dashboard
+    </h1>
+
+    <p class="text-base-content/70 mt-2">
+        Logistics analytics and business insights.
+    </p>
+
+</div>
+
+<!-- ============================= -->
+<!-- SEARCH / FILTERS (TOP) -->
+<!-- ============================= -->
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+
+    <!-- BY STATUS -->
+    <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+
+            <h2 class="card-title">
+                Shipments By Status
+            </h2>
+
+            <form action="/analytics" method="get">
+                <div class="flex gap-2">
+
+                    <input
+                        name="status"
+                        class="input input-bordered flex-1"
+                        placeholder="pending / delivered">
+
+                    <button class="btn btn-primary">
+                        Search
+                    </button>
+
+                </div>
+            </form>
+
+            {% if status_shipments %}
+
+            <div class="overflow-x-auto mt-4">
+                <table class="table table-zebra">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Status</th>
+                            <th>Tracking</th>
+                            <th>Company</th>
+                            <th>Vehicle</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for s in status_shipments %}
+                    <tr>
+                        <td>{{ s.shipment_id }}</td>
+                        <td>{{ s.status }}</td>
+                        <td>{{ s.tracking_number }}</td>
+                        <td>{{ s.shipping_company_name }}</td>
+                        <td>{{ s.vehicle_type }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- BY COMPANY -->
+    <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+
+            <h2 class="card-title">
+                Shipments By Company
+            </h2>
+
+            <form action="/analytics" method="get">
+                <div class="flex gap-2">
+
+                    <input
+                        type="number"
+                        name="company_id"
+                        class="input input-bordered flex-1"
+                        placeholder="Company ID">
+
+                    <button class="btn btn-primary">
+                        Search
+                    </button>
+
+                </div>
+            </form>
+
+            {% if company_shipments %}
+
+            <div class="overflow-x-auto mt-4">
+                <table class="table table-zebra">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Status</th>
+                            <th>Tracking</th>
+                            <th>Company</th>
+                            <th>Label</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for s in company_shipments %}
+                    <tr>
+                        <td>{{ s.shipment_id }}</td>
+                        <td>{{ s.status }}</td>
+                        <td>{{ s.tracking_number }}</td>
+                        <td>{{ s.shipping_company_name }}</td>
+                        <td>{{ s.status_label }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+<div class="divider"></div>
+
+<!-- ============================= -->
+<!-- ANALYTICS TABLES (BOTTOM) -->
+<!-- ============================= -->
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+    <!-- TOP CATEGORY -->
+    <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+
+            <h2 class="card-title">
+                Top Product Category Per Region
+            </h2>
+
+            <div class="overflow-x-auto">
+                <table class="table table-zebra">
+
+                    <thead>
+                        <tr>
+                            <th>Region</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for row in top_categories %}
+                    <tr>
+                        <td>{{ row.region }}</td>
+                        <td>{{ row.category }}</td>
+                        <td>{{ row.quantity }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- HIRING -->
+    <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+
+            <h2 class="card-title">
+                Employees Hired Per Year
+            </h2>
+
+            <div class="overflow-x-auto">
+                <table class="table table-zebra">
+
+                    <thead>
+                        <tr>
+                            <th>Branch</th>
+                            <th>City</th>
+                            <th>Year</th>
+                            <th>Employees</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    {% for row in hiring_stats %}
+                    <tr>
+                        <td>{{ row.branch_id }}</td>
+                        <td>{{ row.city_name }}</td>
+                        <td>{{ row.hire_year }}</td>
+                        <td>{{ row.employees_hired }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
