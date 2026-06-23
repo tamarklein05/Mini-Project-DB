@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+
+{% block title %}
+Shipments
+{% endblock %}
+
+{% block content %}
+
+<div class="flex justify-between items-start mb-8">
+
+    <div>
+
+        <h1 class="text-4xl font-bold">
+            Shipments
+        </h1>
+
+        <p class="text-base-content/70 mt-2">
+            Manage shipments in the logistics management system.
+        </p>
+
+    </div>
+
+    <div class="flex gap-3">
+
+        <button class="btn btn-neutral" onclick="add_shipment_modal.showModal()">
+            Add Shipment
+        </button>
+
+        <button class="btn btn-outline" onclick="update_shipment_modal.showModal()">
+            Update Shipment
+        </button>
+
+        <button class="btn btn-outline" onclick="delete_shipment_modal.showModal()">
+            Delete Shipment
+        </button>
+
+    </div>
+
+</div>
+
+<div class="mb-4">
+
+    <span class="font-semibold">
+        Total Shipments:
+    </span>
+
+    <span>
+        {{ total_shipments }}
+    </span>
+
+</div>
+
+<div class="card bg-base-100 shadow-xl">
+
+    <div class="card-body">
+
+        <div class="overflow-x-auto">
+
+            <table class="table table-zebra">
+
+                <thead>
+                    <tr>
+                        <th>Expected Arrival</th>
+                        <th>Actual Arrival</th>
+                        <th>Status</th>
+                        <th>Tracking Number</th>
+                        <th>Shipping Company</th>
+                        <th>Product</th>
+                        <th>Warehouse</th>
+                        <th>Branch</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% if shipments %}
+
+                    {% for shipment in shipments %}
+
+                        <tr class="cursor-pointer hover:bg-base-200"
+                            onclick="shipment_details_modal.showModal()">
+
+                            <td>{{ shipment.expected_arrival_date }}</td>
+                            <td>{{ shipment.actual_arrival_date }}</td>
+                            <td>{{ shipment.status }}</td>
+                            <td>{{ shipment.tracking_number }}</td>
+
+                            <td>{{ shipment.shipping_company_name }}</td>
+                            <td>{{ shipment.product_name }}</td>
+                            <td>{{ shipment.warehouse_name }}</td>
+                            <td>{{ shipment.branch_name }}</td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <tr>
+
+                        <td colspan="8" class="text-center py-12">
+
+                            <div class="flex flex-col items-center gap-4">
+
+                                <span class="text-6xl">🚚</span>
+
+                                <h3 class="font-bold text-xl">
+                                    No Shipments Found
+                                </h3>
+
+                                <p class="text-base-content/60">
+                                    Shipments will appear here once connected to the database.
+                                </p>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ADD SHIPMENT -->
+
+<dialog id="add_shipment_modal" class="modal">
+
+    <div class="modal-box max-w-3xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Add Shipment
+        </h3>
+
+        <form>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <input type="date" class="input input-bordered w-full"
+                       placeholder="Expected Arrival Date">
+
+                <input type="date" class="input input-bordered w-full"
+                       placeholder="Actual Arrival Date">
+
+                <select class="select select-bordered w-full">
+
+                    <option disabled selected>Status</option>
+                    <option value="pending">Pending</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="in_transit">In Transit</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="delayed">Delayed</option>
+
+                </select>
+
+                <input type="text" class="input input-bordered w-full"
+                       placeholder="Tracking Number">
+
+                <input type="text" class="input input-bordered w-full"
+                       placeholder="Shipping Company">
+
+                <input type="text" class="input input-bordered w-full"
+                       placeholder="Product">
+
+                <input type="text" class="input input-bordered w-full"
+                       placeholder="Warehouse">
+
+                <input type="text" class="input input-bordered w-full"
+                       placeholder="Branch">
+
+            </div>
+
+            <div class="modal-action">
+
+                <button type="button" class="btn"
+                        onclick="add_shipment_modal.close()">
+                    Cancel
+                </button>
+
+                <button type="submit" class="btn btn-neutral">
+                    Save
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+<!-- UPDATE SHIPMENT -->
+
+<dialog id="update_shipment_modal" class="modal">
+
+    <div class="modal-box max-w-3xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Update Shipment
+        </h3>
+
+        <input type="number"
+               placeholder="Enter Shipment ID and press Enter"
+               class="input input-bordered w-full mb-6">
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+            <input type="date" class="input input-bordered w-full">
+            <input type="date" class="input input-bordered w-full">
+
+            <select class="select select-bordered w-full">
+                <option disabled selected>Status</option>
+                <option value="pending">Pending</option>
+                <option value="shipped">Shipped</option>
+                <option value="in_transit">In Transit</option>
+                <option value="delivered">Delivered</option>
+                <option value="delayed">Delayed</option>
+            </select>
+
+            <input type="text" class="input input-bordered w-full"
+                   placeholder="Tracking Number">
+
+            <input type="text" class="input input-bordered w-full"
+                   placeholder="Shipping Company">
+
+            <input type="text" class="input input-bordered w-full"
+                   placeholder="Product">
+
+            <input type="text" class="input input-bordered w-full"
+                   placeholder="Warehouse">
+
+            <input type="text" class="input input-bordered w-full"
+                   placeholder="Branch">
+
+        </div>
+
+        <div class="modal-action">
+
+            <button class="btn" onclick="update_shipment_modal.close()">
+                Cancel
+            </button>
+
+            <button class="btn btn-neutral">
+                Update
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- DELETE SHIPMENT -->
+
+<dialog id="delete_shipment_modal" class="modal">
+
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-6">
+            Delete Shipment
+        </h3>
+
+        <input type="number"
+               placeholder="Shipment ID"
+               class="input input-bordered w-full">
+
+        <div class="modal-action">
+
+            <button class="btn" onclick="delete_shipment_modal.close()">
+                Cancel
+            </button>
+
+            <button class="btn btn-error">
+                Delete
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- SHIPMENT DETAILS -->
+
+<dialog id="shipment_details_modal" class="modal">
+
+    <div class="modal-box max-w-3xl">
+
+        <h3 class="font-bold text-xl mb-6">
+            Shipment Details
+        </h3>
+
+        <div class="grid grid-cols-2 gap-4">
+
+            <div><strong>Expected Arrival:</strong></div><div>...</div>
+            <div><strong>Actual Arrival:</strong></div><div>...</div>
+            <div><strong>Status:</strong></div><div>...</div>
+            <div><strong>Tracking Number:</strong></div><div>...</div>
+            <div><strong>Shipping Company:</strong></div><div>...</div>
+            <div><strong>Product:</strong></div><div>...</div>
+            <div><strong>Warehouse:</strong></div><div>...</div>
+            <div><strong>Branch:</strong></div><div>...</div>
+
+        </div>
+
+        <div class="modal-action">
+
+            <button class="btn" onclick="shipment_details_modal.close()">
+                Close
+            </button>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<!-- TOAST -->
+
+<div id="toast-container"
+     class="toast toast-top toast-end hidden">
+
+    <div class="alert alert-success">
+        <span>Operation completed successfully</span>
+    </div>
+
+</div>
+
+{% endblock %}
