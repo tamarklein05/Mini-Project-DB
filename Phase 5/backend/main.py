@@ -8,6 +8,7 @@ from routers.branch_warehouse_router import router as branch_warehouse_router
 from routers.city_router import router as city_router
 from routers.employee_router import router as employee_router
 from routers.inventory_router import router as inventory_router
+from routers.dashboard_router import router as dashboard_router
 from routers.product_router import router as product_router
 from routers.product_suppliers_router import (
     router as product_suppliers_router
@@ -51,6 +52,7 @@ app.include_router(transports_router)
 app.include_router(warehouse_router)
 app.include_router(work_at_router)
 app.include_router(shipment_router)
+app.include_router(dashboard_router)
 app.include_router(analytics_router)
 app.mount(
     "/static",

@@ -26,119 +26,41 @@ Home
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
-            <!-- Products -->
-
             <div class="stat bg-base-100 rounded-box shadow">
-
-                <div class="stat-title">
-                    Products
-                </div>
-
-                <div class="stat-value">
-                    {% if stats %}
-                        {{ stats.products }}
-                    {% else %}
-                        -
-                    {% endif %}
-                </div>
-
+                <div class="stat-title">Products</div>
+                <div class="stat-value">{{ stats.products if stats else "-" }}</div>
             </div>
 
-            <!-- Suppliers -->
-
             <div class="stat bg-base-100 rounded-box shadow">
-
-                <div class="stat-title">
-                    Suppliers
-                </div>
-
-                <div class="stat-value">
-                    {% if stats %}
-                        {{ stats.suppliers }}
-                    {% else %}
-                        -
-                    {% endif %}
-                </div>
-
+                <div class="stat-title">Suppliers</div>
+                <div class="stat-value">{{ stats.suppliers if stats else "-" }}</div>
             </div>
 
-            <!-- Warehouses -->
-
             <div class="stat bg-base-100 rounded-box shadow">
-
-                <div class="stat-title">
-                    Warehouses
-                </div>
-
-                <div class="stat-value">
-                    {% if stats %}
-                        {{ stats.warehouses }}
-                    {% else %}
-                        -
-                    {% endif %}
-                </div>
-
+                <div class="stat-title">Warehouses</div>
+                <div class="stat-value">{{ stats.warehouses if stats else "-" }}</div>
             </div>
 
-            <!-- Shipments -->
-
             <div class="stat bg-base-100 rounded-box shadow">
-
-                <div class="stat-title">
-                    Shipments
-                </div>
-
-                <div class="stat-value">
-                    {% if stats %}
-                        {{ stats.shipments }}
-                    {% else %}
-                        -
-                    {% endif %}
-                </div>
-
+                <div class="stat-title">Shipments</div>
+                <div class="stat-value">{{ stats.shipments if stats else "-" }}</div>
             </div>
 
-            <!-- Employees -->
-
             <div class="stat bg-base-100 rounded-box shadow">
-
-                <div class="stat-title">
-                    Employees
-                </div>
-
-                <div class="stat-value">
-                    {% if stats %}
-                        {{ stats.employees }}
-                    {% else %}
-                        -
-                    {% endif %}
-                </div>
-
+                <div class="stat-title">Employees</div>
+                <div class="stat-value">{{ stats.employees if stats else "-" }}</div>
             </div>
 
-            <!-- Shipping Companies -->
-
             <div class="stat bg-base-100 rounded-box shadow">
-
-                <div class="stat-title">
-                    Shipping Companies
-                </div>
-
-                <div class="stat-value">
-                    {% if stats %}
-                        {{ stats.shipping_companies }}
-                    {% else %}
-                        -
-                    {% endif %}
-                </div>
-
+                <div class="stat-title">Shipping Companies</div>
+                <div class="stat-value">{{ stats.shipping_companies if stats else "-" }}</div>
             </div>
 
         </div>
 
     </div>
 
-    <!-- PIE CHART -->
+    <!-- PIE CHART (מתוקן) -->
 
     <div class="card bg-base-100 shadow-xl h-full">
 
@@ -150,17 +72,7 @@ Home
 
             <div class="flex items-center justify-center grow">
 
-                <div class="text-center">
-
-                    <div class="text-6xl mb-4">
-                        📊
-                    </div>
-
-                    <div class="text-base-content/60">
-                        Chart will be displayed here
-                    </div>
-
-                </div>
+                <canvas id="statusChart"></canvas>
 
             </div>
 
@@ -170,30 +82,24 @@ Home
 
 </div>
 
-<!-- NOTIFICATIONS -->
+<!-- חובה: Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-<div class="mt-8">
+<script>
+    const data = {{ status_distribution | tojson }};
 
-    <div class="card bg-base-100 shadow-xl">
+    const labels = data.map(x => x.status);
+    const values = data.map(x => x.total);
 
-        <div class="card-body">
-
-            <h2 class="card-title">
-                Notifications
-            </h2>
-
-            <div class="alert">
-
-                <span>
-                    No notifications available.
-                </span>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
+    new Chart(document.getElementById("statusChart"), {
+        type: 'pie',
+        data: {
+            labels: labels,
+            datasets: [{
+                data: values
+            }]
+        }
+    });
+</script>
 
 {% endblock %}
