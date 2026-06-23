@@ -6,6 +6,24 @@ Product ↔ Suppliers
 
 {% block content %}
 
+{% if message %}
+
+    {% if message_type == "success" %}
+
+        <div id="toast-message" class="alert alert-success shadow-lg mb-6">
+            <span>✅ {{ message }}</span>
+        </div>
+
+    {% else %}
+
+        <div id="toast-message" class="alert alert-error shadow-lg mb-6">
+            <span>❌ {{ message }}</span>
+        </div>
+
+    {% endif %}
+
+{% endif %}
+
 <div class="flex justify-between items-start mb-8">
 
     <div>
@@ -122,41 +140,125 @@ Product ↔ Suppliers
 </div>
 
 <!-- ADD -->
+
 <dialog id="add_product_supplier_modal" class="modal">
+
     <div class="modal-box">
 
-        <h3 class="font-bold text-xl mb-6">Add Relation</h3>
+        <h3 class="font-bold text-xl mb-4">
+            Add Relation
+        </h3>
 
-        <form>
+        <div class="mb-6 text-sm text-base-content/70">
+            Fields marked with
+            <span class="text-red-500 font-bold">*</span>
+            are required.
+        </div>
+
+        <form method="POST" action="/product-suppliers/add">
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                <input type="number" placeholder="Supplier Price"
-                       class="input input-bordered w-full">
+                <div>
 
-                <input type="number" placeholder="Lead Time"
-                       class="input input-bordered w-full">
+                    <label class="label">
+                        <span class="label-text">
+                            Product ID
+                            <span class="text-red-500">*</span>
+                        </span>
+                    </label>
 
-                <input type="number" placeholder="Minimum Order Quantity"
-                       class="input input-bordered w-full">
+                    <input
+                        type="number"
+                        name="product_id"
+                        class="input input-bordered w-full"
+                        required>
 
-                <input type="text" placeholder="Contact Person"
-                       class="input input-bordered w-full">
+                </div>
 
-                <input type="text" placeholder="Product Name"
-                       class="input input-bordered w-full">
+                <div>
+
+                    <label class="label">
+                        <span class="label-text">
+                            Supplier ID
+                            <span class="text-red-500">*</span>
+                        </span>
+                    </label>
+
+                    <input
+                        type="number"
+                        name="supplier_id"
+                        class="input input-bordered w-full"
+                        required>
+
+                </div>
+
+                <div>
+
+                    <label class="label">
+                        <span class="label-text">
+                            Supplier Price
+                        </span>
+                    </label>
+
+                    <input
+                        type="number"
+                        name="supplier_price"
+                        class="input input-bordered w-full">
+
+                </div>
+
+                <div>
+
+                    <label class="label">
+                        <span class="label-text">
+                            Lead Time
+                        </span>
+                    </label>
+
+                    <input
+                        type="number"
+                        step="0.01"
+                        name="lead_time"
+                        class="input input-bordered w-full">
+
+                </div>
+
+                <div>
+
+                    <label class="label">
+                        <span class="label-text">
+                            Minimum Order Quantity
+                        </span>
+                    </label>
+
+                    <input
+                        type="number"
+                        step="0.01"
+                        name="minimum_order_qty"
+                        class="input input-bordered w-full">
+
+                </div>
 
             </div>
 
             <div class="modal-action">
 
-                <button type="button" class="btn"
-                        onclick="add_product_supplier_modal.close()">
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="add_product_supplier_modal.close()">
+
                     Cancel
+
                 </button>
 
-                <button type="submit" class="btn btn-neutral">
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
                     Save
+
                 </button>
 
             </div>
@@ -164,66 +266,154 @@ Product ↔ Suppliers
         </form>
 
     </div>
+
 </dialog>
 
 <!-- UPDATE -->
+
 <dialog id="update_product_supplier_modal" class="modal">
+
     <div class="modal-box">
 
-        <h3 class="font-bold text-xl mb-6">Update Relation</h3>
+        <h3 class="font-bold text-xl mb-4">
+            Update Relation
+        </h3>
 
-        <input type="text"
-               placeholder="Contact Person"
-               class="input input-bordered w-full mb-4">
-
-        <input type="text"
-               placeholder="Product Name"
-               class="input input-bordered w-full mb-4">
-
-        <div class="modal-action">
-
-            <button class="btn"
-                    onclick="update_product_supplier_modal.close()">
-                Cancel
-            </button>
-
-            <button class="btn btn-neutral">
-                Update
-            </button>
-
+        <div class="mb-6 text-sm text-base-content/70">
+            Enter Product ID and Supplier ID then press Enter.
         </div>
 
+        <form method="POST" action="/product-suppliers/update">
+
+            <div class="grid grid-cols-2 gap-4 mb-6">
+
+                <input
+                    type="number"
+                    id="update_product_id"
+                    name="product_id"
+                    placeholder="Product ID"
+                    class="input input-bordered w-full"
+                    required>
+
+                <input
+                    type="number"
+                    id="update_supplier_id"
+                    name="supplier_id"
+                    placeholder="Supplier ID"
+                    class="input input-bordered w-full"
+                    required>
+
+            </div>
+
+            <div class="grid grid-cols-1 gap-4">
+
+                <input
+                    type="number"
+                    id="update_supplier_price"
+                    name="supplier_price"
+                    placeholder="Supplier Price"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    step="0.01"
+                    id="update_lead_time"
+                    name="lead_time"
+                    placeholder="Lead Time"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    step="0.01"
+                    id="update_minimum_order_qty"
+                    name="minimum_order_qty"
+                    placeholder="Minimum Order Quantity"
+                    class="input input-bordered w-full">
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="update_product_supplier_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
+                    Update
+
+                </button>
+
+            </div>
+
+        </form>
+
     </div>
+
 </dialog>
 
 <!-- DELETE -->
+
 <dialog id="delete_product_supplier_modal" class="modal">
+
     <div class="modal-box">
 
-        <h3 class="font-bold text-xl mb-6">Delete Relation</h3>
+        <h3 class="font-bold text-xl mb-4">
+            Delete Relation
+        </h3>
 
-        <input type="text"
-               placeholder="Contact Person"
-               class="input input-bordered w-full mb-4">
+        <form method="POST" action="/product-suppliers/delete">
 
-        <input type="text"
-               placeholder="Product Name"
-               class="input input-bordered w-full">
+            <div class="grid grid-cols-2 gap-4">
 
-        <div class="modal-action">
+                <input
+                    type="number"
+                    name="product_id"
+                    placeholder="Product ID"
+                    class="input input-bordered w-full"
+                    required>
 
-            <button class="btn"
+                <input
+                    type="number"
+                    name="supplier_id"
+                    placeholder="Supplier ID"
+                    class="input input-bordered w-full"
+                    required>
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
                     onclick="delete_product_supplier_modal.close()">
-                Cancel
-            </button>
 
-            <button class="btn btn-error">
-                Delete
-            </button>
+                    Cancel
 
-        </div>
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-error">
+
+                    Delete
+
+                </button>
+
+            </div>
+
+        </form>
 
     </div>
+
 </dialog>
 
 <!-- DETAILS -->
@@ -265,4 +455,88 @@ Product ↔ Suppliers
     </div>
 </dialog>
 
+<script>
+
+async function loadRelation() {
+
+    const productId =
+        document.getElementById(
+            "update_product_id"
+        ).value;
+
+    const supplierId =
+        document.getElementById(
+            "update_supplier_id"
+        ).value;
+
+    if (!productId || !supplierId)
+        return;
+
+    const response =
+        await fetch(
+            `/product-suppliers/${productId}/${supplierId}`
+        );
+
+    if (!response.ok) {
+
+        alert("Relation not found");
+        return;
+    }
+
+    const data = await response.json();
+
+    document.getElementById(
+        "update_supplier_price"
+    ).value =
+        data.supplier_price || "";
+
+    document.getElementById(
+        "update_lead_time"
+    ).value =
+        data.lead_time || "";
+
+    document.getElementById(
+        "update_minimum_order_qty"
+    ).value =
+        data.minimum_order_qty || "";
+}
+
+document
+.getElementById("update_supplier_id")
+.addEventListener(
+    "keydown",
+    function(event) {
+
+        if (event.key === "Enter") {
+
+            event.preventDefault();
+            loadRelation();
+        }
+    }
+);
+
+setTimeout(() => {
+
+    const toast =
+        document.getElementById(
+            "toast-message"
+        );
+
+    if (toast) {
+
+        toast.style.transition =
+            "opacity 0.5s";
+
+        toast.style.opacity = "0";
+
+        setTimeout(() => {
+
+            toast.remove();
+
+        }, 500);
+    }
+
+}, 1500);
+
+</script>
 {% endblock %}

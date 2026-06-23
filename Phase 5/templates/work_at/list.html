@@ -6,6 +6,24 @@ Work At
 
 {% block content %}
 
+{% if message %}
+
+    {% if message_type == "success" %}
+
+        <div id="toast-message" class="alert alert-success shadow-lg mb-6">
+            <span>✅ {{ message }}</span>
+        </div>
+
+    {% else %}
+
+        <div id="toast-message" class="alert alert-error shadow-lg mb-6">
+            <span>❌ {{ message }}</span>
+        </div>
+
+    {% endif %}
+
+{% endif %}
+
 <div class="flex justify-between items-start mb-8">
 
     <div>
@@ -175,54 +193,83 @@ Work At
 
 <dialog id="add_work_modal" class="modal">
 
-    <div class="modal-box max-w-3xl">
+    <div class="modal-box max-w-4xl">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Add Work Record
         </h3>
 
-        <form>
+        <div class="mb-6 text-sm text-base-content/70">
+            Fields marked with
+            <span class="text-red-500 font-bold">*</span>
+            are required.
+        </div>
+
+        <form method="POST" action="/works/add">
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                <input
-                    type="number"
-                    placeholder="Work Phone"
-                    class="input input-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Work Phone
+                        </span>
+                    </label>
 
-                <input
-                    type="email"
-                    placeholder="Work Email"
-                    class="input input-bordered w-full">
+                    <input
+                        type="number"
+                        name="work_phone"
+                        class="input input-bordered w-full">
+                </div>
 
-                <select class="select select-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Work Email
+                        </span>
+                    </label>
 
-                    <option disabled selected>
-                        Select Status
-                    </option>
+                    <input
+                        type="email"
+                        name="work_email"
+                        class="input input-bordered w-full">
+                </div>
 
-                    <option value="active">
-                        Active
-                    </option>
+                <div>
 
-                    <option value="inactive">
-                        Inactive
-                    </option>
+                    <label class="label">
+                        <span class="label-text">
+                            Work Status
+                        </span>
+                    </label>
 
-                    <option value="closed">
-                        Closed
-                    </option>
+                    <select
+                        name="work_status"
+                        class="select select-bordered w-full">
 
-                    <option value="under_maintenance">
-                        Under Maintenance
-                    </option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="closed">Closed</option>
+                        <option value="under_maintenance">Under Maintenance</option>
 
-                </select>
+                    </select>
 
-                <input
-                    type="number"
-                    placeholder="City ID"
-                    class="input input-bordered w-full">
+                </div>
+
+                <div>
+
+                    <label class="label">
+                        <span class="label-text">
+                            City ID
+                        </span>
+                    </label>
+
+                    <input
+                        type="number"
+                        name="city_id"
+                        class="input input-bordered w-full">
+
+                </div>
 
             </div>
 
@@ -232,17 +279,13 @@ Work At
                     type="button"
                     class="btn"
                     onclick="add_work_modal.close()">
-
                     Cancel
-
                 </button>
 
                 <button
                     type="submit"
                     class="btn btn-neutral">
-
                     Save
-
                 </button>
 
             </div>
@@ -257,79 +300,81 @@ Work At
 
 <dialog id="update_work_modal" class="modal">
 
-    <div class="modal-box max-w-3xl">
+    <div class="modal-box max-w-4xl">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Update Work Record
         </h3>
 
-        <input
-            type="number"
-            placeholder="Enter Work ID and press Enter"
-            class="input input-bordered w-full mb-6"
-            onkeydown="if(event.key==='Enter'){event.preventDefault();}">
+        <div class="mb-6 text-sm text-base-content/70">
+            Enter Work ID and press Enter.
+        </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form method="POST" action="/works/update">
 
             <input
                 type="number"
-                placeholder="Work Phone"
-                class="input input-bordered w-full">
+                id="update_work_id"
+                name="work_id"
+                placeholder="Work ID"
+                class="input input-bordered w-full mb-6"
+                required>
 
-            <input
-                type="email"
-                placeholder="Work Email"
-                class="input input-bordered w-full">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-            <select class="select select-bordered w-full">
+                <input
+                    type="number"
+                    id="update_work_phone"
+                    name="work_phone"
+                    placeholder="Work Phone"
+                    class="input input-bordered w-full">
 
-                <option disabled selected>
-                    Select Status
-                </option>
+                <input
+                    type="email"
+                    id="update_work_email"
+                    name="work_email"
+                    placeholder="Work Email"
+                    class="input input-bordered w-full">
 
-                <option value="active">
-                    Active
-                </option>
+                <select
+                    id="update_work_status"
+                    name="work_status"
+                    class="select select-bordered w-full">
 
-                <option value="inactive">
-                    Inactive
-                </option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                    <option value="closed">Closed</option>
+                    <option value="under_maintenance">Under Maintenance</option>
 
-                <option value="closed">
-                    Closed
-                </option>
+                </select>
 
-                <option value="under_maintenance">
-                    Under Maintenance
-                </option>
+                <input
+                    type="number"
+                    id="update_city_id"
+                    name="city_id"
+                    placeholder="City ID"
+                    class="input input-bordered w-full">
 
-            </select>
+            </div>
 
-            <input
-                type="number"
-                placeholder="City ID"
-                class="input input-bordered w-full">
+            <div class="modal-action">
 
-        </div>
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="update_work_modal.close()">
+                    Cancel
+                </button>
 
-        <div class="modal-action">
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+                    Update
+                </button>
 
-            <button
-                class="btn"
-                onclick="update_work_modal.close()">
+            </div>
 
-                Cancel
-
-            </button>
-
-            <button
-                class="btn btn-neutral">
-
-                Update
-
-            </button>
-
-        </div>
+        </form>
 
     </div>
 
@@ -341,33 +386,37 @@ Work At
 
     <div class="modal-box">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Delete Work Record
         </h3>
 
-        <input
-            type="number"
-            placeholder="Work ID"
-            class="input input-bordered w-full">
+        <form method="POST" action="/works/delete">
 
-        <div class="modal-action">
+            <input
+                type="number"
+                name="work_id"
+                placeholder="Work ID"
+                class="input input-bordered w-full"
+                required>
 
-            <button
-                class="btn"
-                onclick="delete_work_modal.close()">
+            <div class="modal-action">
 
-                Cancel
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="delete_work_modal.close()">
+                    Cancel
+                </button>
 
-            </button>
+                <button
+                    type="submit"
+                    class="btn btn-error">
+                    Delete
+                </button>
 
-            <button
-                class="btn btn-error">
+            </div>
 
-                Delete
-
-            </button>
-
-        </div>
+        </form>
 
     </div>
 
@@ -427,5 +476,83 @@ Work At
     </div>
 
 </div>
+
+<script>
+
+document.getElementById(
+    "update_work_id"
+).addEventListener(
+    "keydown",
+    async function(event) {
+
+        if (event.key !== "Enter")
+            return;
+
+        event.preventDefault();
+
+        const workId = this.value;
+
+        const response =
+            await fetch(
+                `/works/${workId}`
+            );
+
+        if (!response.ok) {
+
+            alert(
+                "Work record not found"
+            );
+
+            return;
+        }
+
+        const data =
+            await response.json();
+
+        document.getElementById(
+            "update_work_phone"
+        ).value =
+            data.work_phone || "";
+
+        document.getElementById(
+            "update_work_email"
+        ).value =
+            data.work_email || "";
+
+        document.getElementById(
+            "update_city_id"
+        ).value =
+            data.city_id || "";
+
+        document.getElementById(
+            "update_work_status"
+        ).value =
+            data.work_status || "active";
+    }
+);
+
+setTimeout(() => {
+
+    const toast =
+        document.getElementById(
+            "toast-message"
+        );
+
+    if (toast) {
+
+        toast.style.transition =
+            "opacity 0.5s";
+
+        toast.style.opacity = "0";
+
+        setTimeout(() => {
+            toast.remove();
+        }, 500);
+
+    }
+
+}, 1500);
+
+</script>
 
 {% endblock %}

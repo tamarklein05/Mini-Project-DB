@@ -6,6 +6,24 @@ Suppliers
 
 {% block content %}
 
+{% if message %}
+
+    {% if message_type == "success" %}
+
+        <div id="toast-message" class="alert alert-success shadow-lg mb-6">
+            <span>✅ {{ message }}</span>
+        </div>
+
+    {% else %}
+
+        <div id="toast-message" class="alert alert-error shadow-lg mb-6">
+            <span>❌ {{ message }}</span>
+        </div>
+
+    {% endif %}
+
+{% endif %}
+
 <div class="flex justify-between items-start mb-8">
 
     <div>
@@ -148,80 +166,168 @@ Suppliers
 
 <dialog id="add_supplier_modal" class="modal">
 
-    <div class="modal-box max-w-4xl">
+    <div class="modal-box max-w-5xl">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Add Supplier
         </h3>
 
-        <form>
+        <div class="mb-6 text-sm text-base-content/70">
+            Fields marked with
+            <span class="text-red-500 font-bold">*</span>
+            are required.
+        </div>
+
+        <form method="POST" action="/suppliers/add">
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                <input
-                    type="text"
-                    placeholder="Company Name"
-                    class="input input-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Company Name
+                        </span>
+                    </label>
 
-                <input
-                    type="text"
-                    placeholder="Contact Person"
-                    class="input input-bordered w-full">
+                    <input
+                        type="text"
+                        name="company_name"
+                        class="input input-bordered w-full">
+                </div>
 
-                <input
-                    type="number"
-                    placeholder="Phone"
-                    class="input input-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Contact Person
+                        </span>
+                    </label>
 
-                <input
-                    type="email"
-                    placeholder="Email"
-                    class="input input-bordered w-full">
+                    <input
+                        type="text"
+                        name="contact_person"
+                        class="input input-bordered w-full">
+                </div>
 
-                <input
-                    type="text"
-                    placeholder="Address"
-                    class="input input-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Phone
+                        </span>
+                    </label>
 
-                <input
-                    type="number"
-                    placeholder="Tax ID"
-                    class="input input-bordered w-full">
+                    <input
+                        type="number"
+                        name="phone"
+                        class="input input-bordered w-full">
+                </div>
 
-                <input
-                    type="text"
-                    placeholder="Payment Terms"
-                    class="input input-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Email
+                        </span>
+                    </label>
 
-                <input
-                    type="text"
-                    placeholder="Website"
-                    class="input input-bordered w-full">
+                    <input
+                        type="email"
+                        name="email"
+                        class="input input-bordered w-full">
+                </div>
 
-                <select class="select select-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Tax ID
+                        </span>
+                    </label>
 
-                    <option disabled selected>
-                        Select Status
-                    </option>
+                    <input
+                        type="number"
+                        name="tax_id"
+                        class="input input-bordered w-full">
+                </div>
 
-                    <option value="active">
-                        Active
-                    </option>
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            City ID
+                        </span>
+                    </label>
 
-                    <option value="inactive">
-                        Inactive
-                    </option>
+                    <input
+                        type="number"
+                        name="city_id"
+                        class="input input-bordered w-full">
+                </div>
 
-                    <option value="on_leave">
-                        On Leave
-                    </option>
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Payment Terms
+                        </span>
+                    </label>
 
-                </select>
+                    <select
+                        name="payment_terms"
+                        class="select select-bordered w-full">
 
-                <input
-                    type="number"
-                    placeholder="City ID"
-                    class="input input-bordered w-full">
+                        <option value="">Select Payment Term</option>
+                        <option value="cash">Cash</option>
+                        <option value="credit_card">Credit Card</option>
+                        <option value="bank_transfer">Bank Transfer</option>
+                        <option value="check">Check</option>
+
+                    </select>
+                </div>
+
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Status
+                        </span>
+                    </label>
+
+                    <select
+                        name="status"
+                        class="select select-bordered w-full">
+
+                        <option value="">Select Status</option>
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                        <option value="on_leave">On Leave</option>
+
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+
+                    <label class="label">
+                        <span class="label-text">
+                            Supplier Address
+                        </span>
+                    </label>
+
+                    <input
+                        type="text"
+                        name="supplier_address"
+                        class="input input-bordered w-full">
+
+                </div>
+
+                <div class="md:col-span-2">
+
+                    <label class="label">
+                        <span class="label-text">
+                            Website
+                        </span>
+                    </label>
+
+                    <input
+                        type="text"
+                        name="website"
+                        class="input input-bordered w-full">
+
+                </div>
 
             </div>
 
@@ -252,147 +358,126 @@ Suppliers
 
 </dialog>
 
-<!-- UPDATE SUPPLIER -->
-
 <dialog id="update_supplier_modal" class="modal">
 
-    <div class="modal-box max-w-4xl">
+    <div class="modal-box max-w-5xl">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Update Supplier
         </h3>
 
-        <input
-            type="number"
-            placeholder="Enter Supplier ID and press Enter"
-            class="input input-bordered w-full mb-6"
-            onkeydown="if(event.key==='Enter'){event.preventDefault();}">
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-            <input
-                type="text"
-                placeholder="Company Name"
-                class="input input-bordered w-full">
-
-            <input
-                type="text"
-                placeholder="Contact Person"
-                class="input input-bordered w-full">
-
-            <input
-                type="number"
-                placeholder="Phone"
-                class="input input-bordered w-full">
-
-            <input
-                type="email"
-                placeholder="Email"
-                class="input input-bordered w-full">
-
-            <input
-                type="text"
-                placeholder="Address"
-                class="input input-bordered w-full">
-
-            <input
-                type="number"
-                placeholder="Tax ID"
-                class="input input-bordered w-full">
-
-            <input
-                type="text"
-                placeholder="Payment Terms"
-                class="input input-bordered w-full">
-
-            <input
-                type="text"
-                placeholder="Website"
-                class="input input-bordered w-full">
-
-            <select class="select select-bordered w-full">
-
-                <option disabled selected>
-                    Select Status
-                </option>
-
-                <option value="active">
-                    Active
-                </option>
-
-                <option value="inactive">
-                    Inactive
-                </option>
-
-                <option value="on_leave">
-                    On Leave
-                </option>
-
-            </select>
-
-            <input
-                type="number"
-                placeholder="City ID"
-                class="input input-bordered w-full">
-
+        <div class="mb-6 text-sm text-base-content/70">
+            Enter Supplier ID and press Enter.
         </div>
 
-        <div class="modal-action">
+        <form method="POST" action="/suppliers/update">
 
-            <button
-                class="btn"
-                onclick="update_supplier_modal.close()">
+            <input
+                type="number"
+                id="update_supplier_id"
+                name="supplier_id"
+                placeholder="Supplier ID"
+                class="input input-bordered w-full mb-6"
+                required>
 
-                Cancel
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-            </button>
+                <input type="text" id="update_company_name" name="company_name" placeholder="Company Name" class="input input-bordered w-full">
+                <input type="text" id="update_contact_person" name="contact_person" placeholder="Contact Person" class="input input-bordered w-full">
 
-            <button
-                class="btn btn-neutral">
+                <input type="number" id="update_phone" name="phone" placeholder="Phone" class="input input-bordered w-full">
+                <input type="email" id="update_email" name="email" placeholder="Email" class="input input-bordered w-full">
 
-                Update
+                <input type="number" id="update_tax_id" name="tax_id" placeholder="Tax ID" class="input input-bordered w-full">
+                <input type="number" id="update_city_id" name="city_id" placeholder="City ID" class="input input-bordered w-full">
 
-            </button>
+                <select id="update_payment_terms" name="payment_terms" class="select select-bordered w-full">
+                    <option value="">Select Payment Term</option>
+                    <option value="cash">Cash</option>
+                    <option value="credit_card">Credit Card</option>
+                    <option value="bank_transfer">Bank Transfer</option>
+                    <option value="check">Check</option>
+                </select>
 
-        </div>
+                <select id="update_status" name="status" class="select select-bordered w-full">
+                    <option value="">Select Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                    <option value="on_leave">On Leave</option>
+                </select>
+
+                <input type="text" id="update_supplier_address" name="supplier_address" placeholder="Supplier Address" class="input input-bordered w-full md:col-span-2">
+
+                <input type="text" id="update_website" name="website" placeholder="Website" class="input input-bordered w-full md:col-span-2">
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="update_supplier_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
+                    Update
+
+                </button>
+
+            </div>
+
+        </form>
 
     </div>
 
 </dialog>
 
-<!-- DELETE SUPPLIER -->
-
 <dialog id="delete_supplier_modal" class="modal">
 
     <div class="modal-box">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Delete Supplier
         </h3>
 
-        <input
-            type="number"
-            placeholder="Supplier ID"
-            class="input input-bordered w-full">
+        <form method="POST" action="/suppliers/delete">
 
-        <div class="modal-action">
+            <input
+                type="number"
+                name="supplier_id"
+                placeholder="Supplier ID"
+                class="input input-bordered w-full"
+                required>
 
-            <button
-                class="btn"
-                onclick="delete_supplier_modal.close()">
+            <div class="modal-action">
 
-                Cancel
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="delete_supplier_modal.close()">
 
-            </button>
+                    Cancel
 
-            <button
-                class="btn btn-error">
+                </button>
 
-                Delete
+                <button
+                    type="submit"
+                    class="btn btn-error">
 
-            </button>
+                    Delete
 
-        </div>
+                </button>
+
+            </div>
+
+        </form>
 
     </div>
 
@@ -470,5 +555,60 @@ Suppliers
     </div>
 
 </div>
+
+<script>
+
+document.getElementById("update_supplier_id")
+.addEventListener("keydown", async function(event) {
+
+    if (event.key !== "Enter")
+        return;
+
+    event.preventDefault();
+
+    const supplierId = this.value;
+
+    const response =
+        await fetch(`/suppliers/${supplierId}`);
+
+    if (!response.ok) {
+
+        alert("Supplier not found");
+        return;
+    }
+
+    const data = await response.json();
+
+    document.getElementById("update_company_name").value = data.company_name || "";
+    document.getElementById("update_contact_person").value = data.contact_person || "";
+    document.getElementById("update_phone").value = data.phone || "";
+    document.getElementById("update_email").value = data.email || "";
+    document.getElementById("update_tax_id").value = data.tax_id || "";
+    document.getElementById("update_city_id").value = data.city_id || "";
+    document.getElementById("update_supplier_address").value = data.supplier_address || "";
+    document.getElementById("update_website").value = data.website || "";
+    document.getElementById("update_payment_terms").value = data.payment_terms || "";
+    document.getElementById("update_status").value = data.status || "";
+
+});
+
+setTimeout(() => {
+
+    const toast =
+        document.getElementById("toast-message");
+
+    if (toast) {
+
+        toast.style.transition = "opacity 0.5s";
+        toast.style.opacity = "0";
+
+        setTimeout(() => {
+            toast.remove();
+        }, 500);
+    }
+
+}, 1500);
+
+</script>
 
 {% endblock %}

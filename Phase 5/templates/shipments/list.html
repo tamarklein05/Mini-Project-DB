@@ -6,6 +6,24 @@ Shipments
 
 {% block content %}
 
+{% if message %}
+
+    {% if message_type == "success" %}
+
+        <div id="toast-message" class="alert alert-success shadow-lg mb-6">
+            <span>✅ {{ message }}</span>
+        </div>
+
+    {% else %}
+
+        <div id="toast-message" class="alert alert-error shadow-lg mb-6">
+            <span>❌ {{ message }}</span>
+        </div>
+
+    {% endif %}
+
+{% endif %}
+
 <div class="flex justify-between items-start mb-8">
 
     <div>
@@ -134,58 +152,94 @@ Shipments
 
 <dialog id="add_shipment_modal" class="modal">
 
-    <div class="modal-box max-w-3xl">
+    <div class="modal-box max-w-5xl">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Add Shipment
         </h3>
 
-        <form>
+        <div class="mb-6 text-sm text-base-content/70">
+            Fields marked with
+            <span class="text-red-500 font-bold">*</span>
+            are required.
+        </div>
+
+        <form method="POST" action="/shipments/add">
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                <input type="date" class="input input-bordered w-full"
-                       placeholder="Expected Arrival Date">
+                <input
+                    type="date"
+                    name="expected_arrival_date"
+                    class="input input-bordered w-full">
 
-                <input type="date" class="input input-bordered w-full"
-                       placeholder="Actual Arrival Date">
+                <input
+                    type="date"
+                    name="actual_arrival_date"
+                    class="input input-bordered w-full">
 
-                <select class="select select-bordered w-full">
+                <select
+                    name="status"
+                    class="select select-bordered w-full">
 
-                    <option disabled selected>Status</option>
                     <option value="pending">Pending</option>
                     <option value="shipped">Shipped</option>
                     <option value="in_transit">In Transit</option>
                     <option value="delivered">Delivered</option>
                     <option value="delayed">Delayed</option>
+                    <option value="cancelled">Cancelled</option>
 
                 </select>
 
-                <input type="text" class="input input-bordered w-full"
-                       placeholder="Tracking Number">
+                <input
+                    type="number"
+                    name="tracking_number"
+                    placeholder="Tracking Number"
+                    class="input input-bordered w-full">
 
-                <input type="text" class="input input-bordered w-full"
-                       placeholder="Shipping Company">
+                <input
+                    type="number"
+                    name="shipping_company_id"
+                    placeholder="Shipping Company ID"
+                    class="input input-bordered w-full">
 
-                <input type="text" class="input input-bordered w-full"
-                       placeholder="Product">
+                <input
+                    type="number"
+                    name="product_id"
+                    placeholder="Product ID"
+                    class="input input-bordered w-full">
 
-                <input type="text" class="input input-bordered w-full"
-                       placeholder="Warehouse">
+                <input
+                    type="number"
+                    name="warehouse_id"
+                    placeholder="Warehouse ID"
+                    class="input input-bordered w-full">
 
-                <input type="text" class="input input-bordered w-full"
-                       placeholder="Branch">
+                <input
+                    type="number"
+                    name="branch_id"
+                    placeholder="Branch ID"
+                    class="input input-bordered w-full">
+
+                <textarea
+                    name="notes"
+                    placeholder="Notes"
+                    class="textarea textarea-bordered md:col-span-2"></textarea>
 
             </div>
 
             <div class="modal-action">
 
-                <button type="button" class="btn"
-                        onclick="add_shipment_modal.close()">
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="add_shipment_modal.close()">
                     Cancel
                 </button>
 
-                <button type="submit" class="btn btn-neutral">
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
                     Save
                 </button>
 
@@ -201,58 +255,115 @@ Shipments
 
 <dialog id="update_shipment_modal" class="modal">
 
-    <div class="modal-box max-w-3xl">
+    <div class="modal-box max-w-5xl">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Update Shipment
         </h3>
 
-        <input type="number"
-               placeholder="Enter Shipment ID and press Enter"
-               class="input input-bordered w-full mb-6">
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-            <input type="date" class="input input-bordered w-full">
-            <input type="date" class="input input-bordered w-full">
-
-            <select class="select select-bordered w-full">
-                <option disabled selected>Status</option>
-                <option value="pending">Pending</option>
-                <option value="shipped">Shipped</option>
-                <option value="in_transit">In Transit</option>
-                <option value="delivered">Delivered</option>
-                <option value="delayed">Delayed</option>
-            </select>
-
-            <input type="text" class="input input-bordered w-full"
-                   placeholder="Tracking Number">
-
-            <input type="text" class="input input-bordered w-full"
-                   placeholder="Shipping Company">
-
-            <input type="text" class="input input-bordered w-full"
-                   placeholder="Product">
-
-            <input type="text" class="input input-bordered w-full"
-                   placeholder="Warehouse">
-
-            <input type="text" class="input input-bordered w-full"
-                   placeholder="Branch">
-
+        <div class="mb-6 text-sm text-base-content/70">
+            Enter Shipment ID and press Enter.
         </div>
 
-        <div class="modal-action">
+        <form method="POST" action="/shipments/update">
 
-            <button class="btn" onclick="update_shipment_modal.close()">
-                Cancel
-            </button>
+            <input
+                type="number"
+                id="update_shipment_id"
+                name="shipment_id"
+                placeholder="Shipment ID"
+                class="input input-bordered w-full mb-6"
+                required>
 
-            <button class="btn btn-neutral">
-                Update
-            </button>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-        </div>
+                <input
+                    type="date"
+                    id="update_expected_arrival_date"
+                    name="expected_arrival_date"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="date"
+                    id="update_actual_arrival_date"
+                    name="actual_arrival_date"
+                    class="input input-bordered w-full">
+
+                <select
+                    id="update_status"
+                    name="status"
+                    class="select select-bordered w-full">
+
+                    <option value="pending">Pending</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="in_transit">In Transit</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="delayed">Delayed</option>
+                    <option value="cancelled">Cancelled</option>
+
+                </select>
+
+                <input
+                    type="number"
+                    id="update_tracking_number"
+                    name="tracking_number"
+                    placeholder="Tracking Number"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    id="update_shipping_company_id"
+                    name="shipping_company_id"
+                    placeholder="Shipping Company ID"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    id="update_product_id"
+                    name="product_id"
+                    placeholder="Product ID"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    id="update_warehouse_id"
+                    name="warehouse_id"
+                    placeholder="Warehouse ID"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    id="update_branch_id"
+                    name="branch_id"
+                    placeholder="Branch ID"
+                    class="input input-bordered w-full">
+
+                <textarea
+                    id="update_notes"
+                    name="notes"
+                    placeholder="Notes"
+                    class="textarea textarea-bordered md:col-span-2"></textarea>
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="update_shipment_modal.close()">
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+                    Update
+                </button>
+
+            </div>
+
+        </form>
 
     </div>
 
@@ -264,25 +375,37 @@ Shipments
 
     <div class="modal-box">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Delete Shipment
         </h3>
 
-        <input type="number"
-               placeholder="Shipment ID"
-               class="input input-bordered w-full">
+        <form method="POST" action="/shipments/delete">
 
-        <div class="modal-action">
+            <input
+                type="number"
+                name="shipment_id"
+                placeholder="Shipment ID"
+                class="input input-bordered w-full"
+                required>
 
-            <button class="btn" onclick="delete_shipment_modal.close()">
-                Cancel
-            </button>
+            <div class="modal-action">
 
-            <button class="btn btn-error">
-                Delete
-            </button>
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="delete_shipment_modal.close()">
+                    Cancel
+                </button>
 
-        </div>
+                <button
+                    type="submit"
+                    class="btn btn-error">
+                    Delete
+                </button>
+
+            </div>
+
+        </form>
 
     </div>
 
@@ -333,5 +456,108 @@ Shipments
     </div>
 
 </div>
+
+<script>
+
+document.getElementById(
+    "update_shipment_id"
+).addEventListener(
+    "keydown",
+    async function(event) {
+
+        if (event.key !== "Enter")
+            return;
+
+        event.preventDefault();
+
+        const shipmentId = this.value;
+
+        const response =
+            await fetch(
+                `/shipments/${shipmentId}`
+            );
+
+        if (!response.ok) {
+
+            alert(
+                "Shipment not found"
+            );
+
+            return;
+        }
+
+        const data =
+            await response.json();
+
+        document.getElementById(
+            "update_expected_arrival_date"
+        ).value =
+            data.expected_arrival_date || "";
+
+        document.getElementById(
+            "update_actual_arrival_date"
+        ).value =
+            data.actual_arrival_date || "";
+
+        document.getElementById(
+            "update_status"
+        ).value =
+            data.status || "pending";
+
+        document.getElementById(
+            "update_tracking_number"
+        ).value =
+            data.tracking_number || "";
+
+        document.getElementById(
+            "update_shipping_company_id"
+        ).value =
+            data.shipping_company_id || "";
+
+        document.getElementById(
+            "update_product_id"
+        ).value =
+            data.product_id || "";
+
+        document.getElementById(
+            "update_warehouse_id"
+        ).value =
+            data.warehouse_id || "";
+
+        document.getElementById(
+            "update_branch_id"
+        ).value =
+            data.branch_id || "";
+
+        document.getElementById(
+            "update_notes"
+        ).value =
+            data.notes || "";
+    }
+);
+
+setTimeout(() => {
+
+    const toast =
+        document.getElementById(
+            "toast-message"
+        );
+
+    if (toast) {
+
+        toast.style.transition =
+            "opacity 0.5s";
+
+        toast.style.opacity = "0";
+
+        setTimeout(() => {
+            toast.remove();
+        }, 500);
+
+    }
+
+}, 1500);
+
+</script>
 
 {% endblock %}

@@ -6,6 +6,28 @@ Cities
 
 {% block content %}
 
+{% if message %}
+
+    {% if message_type == "success" %}
+
+        <div id="toast-message" class="alert alert-success shadow-lg mb-6">
+            <span>
+                ✅ {{ message }}
+            </span>
+        </div>
+
+    {% else %}
+
+        <div id="toast-message" class="alert alert-error shadow-lg mb-6">
+            <span>
+                ❌ {{ message }}
+            </span>
+        </div>
+
+    {% endif %}
+
+{% endif %}
+
 <div class="flex justify-between items-start mb-8">
 
     <div>
@@ -146,33 +168,75 @@ Cities
 
     <div class="modal-box max-w-4xl">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Add City
         </h3>
 
-        <form>
+        <div class="mb-6 text-sm text-base-content/70">
+            Fields marked with
+            <span class="text-red-500 font-bold">*</span>
+            are required.
+        </div>
+
+        <form method="POST" action="/cities/add">
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                <input
-                    type="text"
-                    placeholder="City Name"
-                    class="input input-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text font-medium">
+                            City Name
+                            <span class="text-red-500">*</span>
+                        </span>
+                    </label>
 
-                <input
-                    type="text"
-                    placeholder="Zipcode"
-                    class="input input-bordered w-full">
+                    <input
+                        type="text"
+                        name="city_name"
+                        class="input input-bordered w-full"
+                        required
+                        oninvalid="this.setCustomValidity('City Name is required')"
+                        oninput="this.setCustomValidity('')">
+                </div>
 
-                <input
-                    type="text"
-                    placeholder="Region"
-                    class="input input-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text font-medium">
+                            Zipcode
+                        </span>
+                    </label>
 
-                <input
-                    type="text"
-                    placeholder="Country"
-                    class="input input-bordered w-full">
+                    <input
+                        type="text"
+                        name="zipcode"
+                        class="input input-bordered w-full">
+                </div>
+
+                <div>
+                    <label class="label">
+                        <span class="label-text font-medium">
+                            Region
+                        </span>
+                    </label>
+
+                    <input
+                        type="text"
+                        name="region"
+                        class="input input-bordered w-full">
+                </div>
+
+                <div>
+                    <label class="label">
+                        <span class="label-text font-medium">
+                            Country
+                        </span>
+                    </label>
+
+                    <input
+                        type="text"
+                        name="country"
+                        class="input input-bordered w-full">
+                </div>
 
             </div>
 
@@ -213,53 +277,70 @@ Cities
             Update City
         </h3>
 
-        <input
-            type="number"
-            placeholder="City ID"
-            class="input input-bordered w-full mb-6">
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <form method="POST" action="/cities/update">
 
             <input
-                type="text"
-                placeholder="City Name"
-                class="input input-bordered w-full">
+                type="number"
+                id="update_city_id"
+                name="city_id"
+                placeholder="City ID (Press Enter)"
+                class="input input-bordered w-full mb-6"
+                required>
 
-            <input
-                type="text"
-                placeholder="Zipcode"
-                class="input input-bordered w-full">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-            <input
-                type="text"
-                placeholder="Region"
-                class="input input-bordered w-full">
+                <input
+                    type="text"
+                    id="update_city_name"
+                    name="city_name"
+                    placeholder="City Name"
+                    class="input input-bordered w-full">
 
-            <input
-                type="text"
-                placeholder="Country"
-                class="input input-bordered w-full">
+                <input
+                    type="text"
+                    id="update_zipcode"
+                    name="zipcode"
+                    placeholder="Zipcode"
+                    class="input input-bordered w-full">
 
-        </div>
+                <input
+                    type="text"
+                    id="update_region"
+                    name="region"
+                    placeholder="Region"
+                    class="input input-bordered w-full">
 
-        <div class="modal-action">
+                <input
+                    type="text"
+                    id="update_country"
+                    name="country"
+                    placeholder="Country"
+                    class="input input-bordered w-full">
 
-            <button
-                class="btn"
-                onclick="update_city_modal.close()">
+            </div>
 
-                Cancel
+            <div class="modal-action">
 
-            </button>
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="update_city_modal.close()">
 
-            <button
-                class="btn btn-neutral">
+                    Cancel
 
-                Update
+                </button>
 
-            </button>
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
 
-        </div>
+                    Update
+
+                </button>
+
+            </div>
+
+        </form>
 
     </div>
 
@@ -275,29 +356,37 @@ Cities
             Delete City
         </h3>
 
-        <input
-            type="number"
-            placeholder="City ID"
-            class="input input-bordered w-full">
+        <form method="POST" action="/cities/delete">
 
-        <div class="modal-action">
+            <input
+                type="number"
+                name="city_id"
+                placeholder="City ID"
+                class="input input-bordered w-full"
+                required>
 
-            <button
-                class="btn"
-                onclick="delete_city_modal.close()">
+            <div class="modal-action">
 
-                Cancel
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="delete_city_modal.close()">
 
-            </button>
+                    Cancel
 
-            <button
-                class="btn btn-error">
+                </button>
 
-                Delete
+                <button
+                    type="submit"
+                    class="btn btn-error">
 
-            </button>
+                    Delete
 
-        </div>
+                </button>
+
+            </div>
+
+        </form>
 
     </div>
 
@@ -344,5 +433,67 @@ Cities
     </div>
 
 </dialog>
+
+<script>
+
+document.getElementById("update_city_id")
+.addEventListener("keydown", async function(event) {
+
+    if (event.key !== "Enter")
+        return;
+
+    event.preventDefault();
+
+    const cityId = this.value;
+
+    if (!cityId)
+        return;
+
+    const response =
+        await fetch(`/cities/${cityId}`);
+
+    if (!response.ok) {
+
+        alert("City not found");
+        return;
+    }
+
+    const data = await response.json();
+
+    document.getElementById("update_city_name").value =
+        data.city_name || "";
+
+    document.getElementById("update_zipcode").value =
+        data.zipcode || "";
+
+    document.getElementById("update_region").value =
+        data.region || "";
+
+    document.getElementById("update_country").value =
+        data.country || "";
+});
+
+</script>
+
+<script>
+
+setTimeout(() => {
+
+    const toast = document.getElementById("toast-message");
+
+    if (toast) {
+
+        toast.style.transition = "opacity 0.5s";
+
+        toast.style.opacity = "0";
+
+        setTimeout(() => {
+            toast.remove();
+        }, 500);
+    }
+
+}, 1500);
+
+</script>
 
 {% endblock %}

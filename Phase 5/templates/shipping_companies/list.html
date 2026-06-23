@@ -6,6 +6,24 @@ Shipping Companies
 
 {% block content %}
 
+{% if message %}
+
+    {% if message_type == "success" %}
+
+        <div id="toast-message" class="alert alert-success shadow-lg mb-6">
+            <span>✅ {{ message }}</span>
+        </div>
+
+    {% else %}
+
+        <div id="toast-message" class="alert alert-error shadow-lg mb-6">
+            <span>❌ {{ message }}</span>
+        </div>
+
+    {% endif %}
+
+{% endif %}
+
 <div class="flex justify-between items-start mb-8">
 
     <div>
@@ -150,48 +168,91 @@ Shipping Companies
 
     <div class="modal-box max-w-5xl">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Add Shipping Company
         </h3>
 
-        <form>
+        <form method="POST" action="/shipping-companies/add">
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                 <input
                     type="text"
+                    name="shipping_company_name"
                     placeholder="Company Name"
                     class="input input-bordered w-full">
 
                 <input
                     type="number"
+                    name="contact_phone"
                     placeholder="Contact Phone"
                     class="input input-bordered w-full">
 
                 <input
                     type="email"
+                    name="email"
                     placeholder="Email"
                     class="input input-bordered w-full">
 
                 <input
-                    type="text"
-                    placeholder="Vehicle Type"
-                    class="input input-bordered w-full">
-
-                <input
-                    type="text"
-                    placeholder="Status"
-                    class="input input-bordered w-full">
-
-                <input
                     type="number"
+                    name="contract_number"
                     placeholder="Contract Number"
                     class="input input-bordered w-full">
 
-                <input
-                    type="text"
-                    placeholder="Service Regions (JSON)"
-                    class="input input-bordered w-full md:col-span-2">
+                <select
+                    name="vehicle_type"
+                    class="select select-bordered w-full">
+
+                    <option value="">
+                        Select Vehicle Type
+                    </option>
+
+                    <option value="car">
+                        Car
+                    </option>
+
+                    <option value="truck">
+                        Truck
+                    </option>
+
+                    <option value="motorcycle">
+                        Motorcycle
+                    </option>
+
+                    <option value="van">
+                        Van
+                    </option>
+
+                </select>
+
+                <select
+                    name="status"
+                    class="select select-bordered w-full">
+
+                    <option value="">
+                        Select Status
+                    </option>
+
+                    <option value="active">
+                        Active
+                    </option>
+
+                    <option value="inactive">
+                        Inactive
+                    </option>
+
+                </select>
+
+                <div class="md:col-span-2">
+
+                    <input
+                        type="text"
+                        name="service_regions"
+                        placeholder='["North","Center"]'
+                        class="input input-bordered w-full">
+
+                </div>
 
             </div>
 
@@ -226,32 +287,115 @@ Shipping Companies
 
 <dialog id="update_shipping_company_modal" class="modal">
 
-    <div class="modal-box">
+    <div class="modal-box max-w-5xl">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Update Shipping Company
         </h3>
 
-        <input
-            type="number"
-            placeholder="Shipping Company ID"
-            class="input input-bordered w-full mb-4">
-
-        <div class="modal-action">
-
-            <button
-                class="btn"
-                onclick="update_shipping_company_modal.close()">
-
-                Cancel
-
-            </button>
-
-            <button class="btn btn-neutral">
-                Update
-            </button>
-
+        <div class="mb-6 text-sm text-base-content/70">
+            Enter Shipping Company ID and press Enter.
         </div>
+
+        <form method="POST" action="/shipping-companies/update">
+
+            <input
+                type="number"
+                id="update_shipping_company_id"
+                name="shipping_company_id"
+                placeholder="Shipping Company ID"
+                class="input input-bordered w-full mb-6"
+                required>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <input
+                    type="text"
+                    id="update_shipping_company_name"
+                    name="shipping_company_name"
+                    placeholder="Company Name"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    id="update_contact_phone"
+                    name="contact_phone"
+                    placeholder="Contact Phone"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="email"
+                    id="update_email"
+                    name="email"
+                    placeholder="Email"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    id="update_contract_number"
+                    name="contract_number"
+                    placeholder="Contract Number"
+                    class="input input-bordered w-full">
+
+                <select
+                    id="update_vehicle_type"
+                    name="vehicle_type"
+                    class="select select-bordered w-full">
+
+                    <option value="">Select Vehicle Type</option>
+                    <option value="car">Car</option>
+                    <option value="truck">Truck</option>
+                    <option value="motorcycle">Motorcycle</option>
+                    <option value="van">Van</option>
+
+                </select>
+
+                <select
+                    id="update_status"
+                    name="status"
+                    class="select select-bordered w-full">
+
+                    <option value="">Select Status</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+
+                </select>
+
+                <div class="md:col-span-2">
+
+                    <input
+                        type="text"
+                        id="update_service_regions"
+                        name="service_regions"
+                        placeholder='["North","Center"]'
+                        class="input input-bordered w-full">
+
+                </div>
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="update_shipping_company_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
+                    Update
+
+                </button>
+
+            </div>
+
+        </form>
 
     </div>
 
@@ -263,30 +407,41 @@ Shipping Companies
 
     <div class="modal-box">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Delete Shipping Company
         </h3>
 
-        <input
-            type="number"
-            placeholder="Shipping Company ID"
-            class="input input-bordered w-full">
+        <form method="POST" action="/shipping-companies/delete">
 
-        <div class="modal-action">
+            <input
+                type="number"
+                name="shipping_company_id"
+                placeholder="Shipping Company ID"
+                class="input input-bordered w-full"
+                required>
 
-            <button
-                class="btn"
-                onclick="delete_shipping_company_modal.close()">
+            <div class="modal-action">
 
-                Cancel
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="delete_shipping_company_modal.close()">
 
-            </button>
+                    Cancel
 
-            <button class="btn btn-error">
-                Delete
-            </button>
+                </button>
 
-        </div>
+                <button
+                    type="submit"
+                    class="btn btn-error">
+
+                    Delete
+
+                </button>
+
+            </div>
+
+        </form>
 
     </div>
 
@@ -339,5 +494,97 @@ Shipping Companies
     </div>
 
 </dialog>
+
+<script>
+
+document.getElementById(
+    "update_shipping_company_id"
+).addEventListener(
+    "keydown",
+    async function(event) {
+
+        if (event.key !== "Enter")
+            return;
+
+        event.preventDefault();
+
+        const id = this.value;
+
+        const response =
+            await fetch(
+                `/shipping-companies/${id}`
+            );
+
+        if (!response.ok) {
+
+            alert(
+                "Shipping company not found"
+            );
+
+            return;
+        }
+
+        const data =
+            await response.json();
+
+        document.getElementById(
+            "update_shipping_company_name"
+        ).value =
+            data.shipping_company_name || "";
+
+        document.getElementById(
+            "update_contact_phone"
+        ).value =
+            data.contact_phone || "";
+
+        document.getElementById(
+            "update_email"
+        ).value =
+            data.email || "";
+
+        document.getElementById(
+            "update_contract_number"
+        ).value =
+            data.contract_number || "";
+
+        document.getElementById(
+            "update_vehicle_type"
+        ).value =
+            data.vehicle_type || "";
+
+        document.getElementById(
+            "update_status"
+        ).value =
+            data.status || "";
+
+        document.getElementById(
+            "update_service_regions"
+        ).value =
+            data.service_regions || "";
+    }
+);
+
+setTimeout(() => {
+
+    const toast =
+        document.getElementById(
+            "toast-message"
+        );
+
+    if (toast) {
+
+        toast.style.transition =
+            "opacity 0.5s";
+
+        toast.style.opacity = "0";
+
+        setTimeout(() => {
+            toast.remove();
+        }, 500);
+    }
+
+}, 1500);
+
+</script>
 
 {% endblock %}

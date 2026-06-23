@@ -6,6 +6,28 @@ Branch ↔ Warehouse
 
 {% block content %}
 
+{% if message %}
+
+    {% if message_type == "success" %}
+
+        <div id="toast-message" class="alert alert-success shadow-lg mb-6">
+            <span>
+                ✅ {{ message }}
+            </span>
+        </div>
+
+    {% else %}
+
+        <div id="toast-message" class="alert alert-error shadow-lg mb-6">
+            <span>
+                ❌ {{ message }}
+            </span>
+        </div>
+
+    {% endif %}
+
+{% endif %}
+
 <div class="flex justify-between items-start mb-8">
 
     <div>
@@ -126,46 +148,116 @@ Branch ↔ Warehouse
 
 <!-- ADD -->
 <dialog id="add_branch_warehouse_modal" class="modal">
+
     <div class="modal-box">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Add Relation
         </h3>
 
-        <form>
+        <div class="mb-6 text-sm text-base-content/70">
+            Fields marked with
+            <span class="text-red-500 font-bold">*</span>
+            are required.
+        </div>
+
+        <form method="POST" action="/branch-warehouse/add">
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                <input type="number"
-                       placeholder="Branch ID"
-                       class="input input-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text font-medium">
+                            Branch ID
+                            <span class="text-red-500">*</span>
+                        </span>
+                    </label>
 
-                <input type="number"
-                       placeholder="Warehouse ID"
-                       class="input input-bordered w-full">
+                    <input
+                        type="number"
+                        name="branch_id"
+                        class="input input-bordered w-full"
+                        required
+                        oninvalid="this.setCustomValidity('Branch ID is required')"
+                        oninput="this.setCustomValidity('')">
+                </div>
 
-                <input type="number"
-                       placeholder="Delivery Days"
-                       class="input input-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text font-medium">
+                            Warehouse ID
+                            <span class="text-red-500">*</span>
+                        </span>
+                    </label>
 
-                <select class="select select-bordered w-full">
-                    <option value="true">Primary: Yes</option>
-                    <option value="false">Primary: No</option>
-                </select>
+                    <input
+                        type="number"
+                        name="warehouse_id"
+                        class="input input-bordered w-full"
+                        required
+                        oninvalid="this.setCustomValidity('Warehouse ID is required')"
+                        oninput="this.setCustomValidity('')">
+                </div>
+
+                <div>
+                    <label class="label">
+                        <span class="label-text font-medium">
+                            Delivery Days
+                        </span>
+                    </label>
+
+                    <input
+                        type="number"
+                        name="delivery_days"
+                        class="input input-bordered w-full">
+                </div>
+
+                <div>
+                    <label class="label">
+                        <span class="label-text font-medium">
+                            Primary Warehouse
+                        </span>
+                    </label>
+
+                    <select
+                        name="is_primary"
+                        class="select select-bordered w-full">
+
+                        <option value="">
+                            Select
+                        </option>
+
+                        <option value="true">
+                            Yes
+                        </option>
+
+                        <option value="false">
+                            No
+                        </option>
+
+                    </select>
+
+                </div>
 
             </div>
 
             <div class="modal-action">
 
-                <button type="button"
-                        class="btn"
-                        onclick="add_branch_warehouse_modal.close()">
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="add_branch_warehouse_modal.close()">
+
                     Cancel
+
                 </button>
 
-                <button type="submit"
-                        class="btn btn-neutral">
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
                     Save
+
                 </button>
 
             </div>
@@ -173,6 +265,7 @@ Branch ↔ Warehouse
         </form>
 
     </div>
+
 </dialog>
 
 <!-- UPDATE -->
@@ -183,26 +276,63 @@ Branch ↔ Warehouse
             Update Relation
         </h3>
 
-        <input type="number"
-               placeholder="Branch ID"
-               class="input input-bordered w-full mb-4">
+        <form method="POST" action="/branch-warehouse/update">
 
-        <input type="number"
-               placeholder="Warehouse ID"
-               class="input input-bordered w-full mb-4">
+            <input
+                type="number"
+                id="update_branch_id"
+                name="branch_id"
+                placeholder="Branch ID"
+                class="input input-bordered w-full mb-4"
+                required>
 
-        <div class="modal-action">
+            <input
+                type="number"
+                id="update_warehouse_id"
+                name="warehouse_id"
+                placeholder="Warehouse ID (Press Enter)"
+                class="input input-bordered w-full mb-4"
+                required>
 
-            <button class="btn"
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                <input
+                    type="number"
+                    id="update_delivery_days"
+                    name="delivery_days"
+                    placeholder="Delivery Days"
+                    class="input input-bordered w-full">
+
+                <select
+                    id="update_is_primary"
+                    name="is_primary"
+                    class="select select-bordered w-full">
+
+                    <option value="true">Primary: Yes</option>
+                    <option value="false">Primary: No</option>
+
+                </select>
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
                     onclick="update_branch_warehouse_modal.close()">
-                Cancel
-            </button>
+                    Cancel
+                </button>
 
-            <button class="btn btn-neutral">
-                Update
-            </button>
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+                    Update
+                </button>
 
-        </div>
+            </div>
+
+        </form>
 
     </div>
 </dialog>
@@ -215,64 +345,103 @@ Branch ↔ Warehouse
             Delete Relation
         </h3>
 
-        <input type="number"
-               placeholder="Branch ID"
-               class="input input-bordered w-full mb-4">
+        <form method="POST" action="/branch-warehouse/delete">
 
-        <input type="number"
-               placeholder="Warehouse ID"
-               class="input input-bordered w-full">
+            <input
+                type="number"
+                name="branch_id"
+                placeholder="Branch ID"
+                class="input input-bordered w-full mb-4"
+                required>
 
-        <div class="modal-action">
+            <input
+                type="number"
+                name="warehouse_id"
+                placeholder="Warehouse ID"
+                class="input input-bordered w-full"
+                required>
 
-            <button class="btn"
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
                     onclick="delete_branch_warehouse_modal.close()">
-                Cancel
-            </button>
+                    Cancel
+                </button>
 
-            <button class="btn btn-error">
-                Delete
-            </button>
+                <button
+                    type="submit"
+                    class="btn btn-error">
+                    Delete
+                </button>
 
-        </div>
+            </div>
 
-    </div>
-</dialog>
-
-<!-- DETAILS -->
-<dialog id="branch_warehouse_details_modal" class="modal">
-    <div class="modal-box">
-
-        <h3 class="font-bold text-xl mb-6">
-            Branch ↔ Warehouse Details
-        </h3>
-
-        <div class="grid grid-cols-2 gap-4">
-
-            <div><strong>Branch Name:</strong></div>
-            <div>...</div>
-
-            <div><strong>Warehouse Name:</strong></div>
-            <div>...</div>
-
-            <div><strong>Delivery Days:</strong></div>
-            <div>...</div>
-
-            <div><strong>Primary:</strong></div>
-            <div>...</div>
-
-        </div>
-
-        <div class="modal-action">
-
-            <button class="btn"
-                    onclick="branch_warehouse_details_modal.close()">
-                Close
-            </button>
-
-        </div>
+        </form>
 
     </div>
 </dialog>
+
+<script>
+
+document.getElementById("update_warehouse_id")
+.addEventListener("keydown", async function(event) {
+
+    if (event.key !== "Enter")
+        return;
+
+    event.preventDefault();
+
+    const branchId =
+        document.getElementById("update_branch_id").value;
+
+    const warehouseId =
+        document.getElementById("update_warehouse_id").value;
+
+    if (!branchId || !warehouseId)
+        return;
+
+    const response =
+        await fetch(
+            `/branch-warehouse/${branchId}/${warehouseId}`
+        );
+
+    if (!response.ok) {
+
+        alert("Relation not found");
+        return;
+    }
+
+    const data = await response.json();
+
+    document.getElementById("update_delivery_days").value =
+        data.delivery_days || "";
+
+    document.getElementById("update_is_primary").value =
+        String(data.is_primary);
+});
+
+</script>
+
+<script>
+
+setTimeout(() => {
+
+    const toast = document.getElementById("toast-message");
+
+    if (toast) {
+
+        toast.style.transition = "opacity 0.5s";
+        toast.style.opacity = "0";
+
+        setTimeout(() => {
+            toast.remove();
+        }, 500);
+    }
+
+}, 1500);
+
+</script>
 
 {% endblock %}

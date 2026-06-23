@@ -6,6 +6,24 @@ Transports From
 
 {% block content %}
 
+{% if message %}
+
+    {% if message_type == "success" %}
+
+        <div id="toast-message" class="alert alert-success shadow-lg mb-6">
+            <span>✅ {{ message }}</span>
+        </div>
+
+    {% else %}
+
+        <div id="toast-message" class="alert alert-error shadow-lg mb-6">
+            <span>❌ {{ message }}</span>
+        </div>
+
+    {% endif %}
+
+{% endif %}
+
 <div class="flex justify-between items-start mb-8">
 
     <div>
@@ -107,61 +125,222 @@ Transports From
 </div>
 
 <!-- ADD -->
+
 <dialog id="add_transport_modal" class="modal">
+
     <div class="modal-box">
 
-        <h3 class="font-bold text-xl mb-6">Add Relation</h3>
+        <h3 class="font-bold text-xl mb-4">
+            Add Relation
+        </h3>
 
-        <form>
+        <div class="mb-6 text-sm text-base-content/70">
+            Fields marked with
+            <span class="text-red-500 font-bold">*</span>
+            are required.
+        </div>
+
+        <form method="POST" action="/transports/add">
 
             <div class="grid grid-cols-1 gap-4">
 
-                <input type="number" placeholder="Warehouse ID" class="input input-bordered w-full">
-                <input type="number" placeholder="Company ID" class="input input-bordered w-full">
+                <div>
+
+                    <label class="label">
+                        <span class="label-text">
+                            Company ID
+                            <span class="text-red-500">*</span>
+                        </span>
+                    </label>
+
+                    <input
+                        type="number"
+                        name="company_id"
+                        class="input input-bordered w-full"
+                        required>
+
+                </div>
+
+                <div>
+
+                    <label class="label">
+                        <span class="label-text">
+                            Warehouse ID
+                            <span class="text-red-500">*</span>
+                        </span>
+                    </label>
+
+                    <input
+                        type="number"
+                        name="warehouse_id"
+                        class="input input-bordered w-full"
+                        required>
+
+                </div>
 
             </div>
 
             <div class="modal-action">
-                <button type="button" class="btn" onclick="add_transport_modal.close()">Cancel</button>
-                <button type="submit" class="btn btn-neutral">Save</button>
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="add_transport_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
+                    Save
+
+                </button>
+
             </div>
 
         </form>
 
     </div>
+
 </dialog>
 
 <!-- UPDATE -->
+
 <dialog id="update_transport_modal" class="modal">
+
     <div class="modal-box">
 
-        <h3 class="font-bold text-xl mb-6">Update Relation</h3>
+        <h3 class="font-bold text-xl mb-4">
+            Update Relation
+        </h3>
 
-        <input type="number" placeholder="Warehouse ID" class="input input-bordered w-full mb-2">
-        <input type="number" placeholder="Company ID" class="input input-bordered w-full mb-4">
-
-        <div class="modal-action">
-            <button class="btn" onclick="update_transport_modal.close()">Cancel</button>
-            <button class="btn btn-neutral">Update</button>
+        <div class="mb-6 text-sm text-base-content/70">
+            Enter Company ID and Warehouse ID and press Enter.
         </div>
 
+        <form method="POST" action="/transports/update">
+
+            <div class="grid grid-cols-1 gap-4">
+
+                <input
+                    type="number"
+                    id="old_company_id"
+                    name="old_company_id"
+                    placeholder="Current Company ID"
+                    class="input input-bordered w-full"
+                    required>
+
+                <input
+                    type="number"
+                    id="old_warehouse_id"
+                    name="old_warehouse_id"
+                    placeholder="Current Warehouse ID"
+                    class="input input-bordered w-full"
+                    required>
+
+                <input
+                    type="number"
+                    id="new_company_id"
+                    name="new_company_id"
+                    placeholder="New Company ID"
+                    class="input input-bordered w-full"
+                    required>
+
+                <input
+                    type="number"
+                    id="new_warehouse_id"
+                    name="new_warehouse_id"
+                    placeholder="New Warehouse ID"
+                    class="input input-bordered w-full"
+                    required>
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="update_transport_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
+                    Update
+
+                </button>
+
+            </div>
+
+        </form>
+
     </div>
+
 </dialog>
 
 <!-- DELETE -->
+
 <dialog id="delete_transport_modal" class="modal">
+
     <div class="modal-box">
 
-        <h3 class="font-bold text-xl mb-6">Delete Relation</h3>
+        <h3 class="font-bold text-xl mb-4">
+            Delete Relation
+        </h3>
 
-        <input type="number" placeholder="Warehouse ID" class="input input-bordered w-full">
+        <form method="POST" action="/transports/delete">
 
-        <div class="modal-action">
-            <button class="btn" onclick="delete_transport_modal.close()">Cancel</button>
-            <button class="btn btn-error">Delete</button>
-        </div>
+            <div class="grid grid-cols-1 gap-4">
+
+                <input
+                    type="number"
+                    name="company_id"
+                    placeholder="Company ID"
+                    class="input input-bordered w-full"
+                    required>
+
+                <input
+                    type="number"
+                    name="warehouse_id"
+                    placeholder="Warehouse ID"
+                    class="input input-bordered w-full"
+                    required>
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="delete_transport_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-error">
+
+                    Delete
+
+                </button>
+
+            </div>
+
+        </form>
 
     </div>
+
 </dialog>
 
 <!-- DETAILS -->
@@ -186,5 +365,81 @@ Transports From
 
     </div>
 </dialog>
+
+<script>
+
+document.getElementById(
+    "old_warehouse_id"
+).addEventListener(
+    "keydown",
+    async function(event) {
+
+        if (event.key !== "Enter")
+            return;
+
+        event.preventDefault();
+
+        const companyId =
+            document.getElementById(
+                "old_company_id"
+            ).value;
+
+        const warehouseId =
+            document.getElementById(
+                "old_warehouse_id"
+            ).value;
+
+        const response =
+            await fetch(
+                `/transports/${companyId}/${warehouseId}`
+            );
+
+        if (!response.ok) {
+
+            alert(
+                "Relation not found"
+            );
+
+            return;
+        }
+
+        const data =
+            await response.json();
+
+        document.getElementById(
+            "new_company_id"
+        ).value =
+            data.company_id;
+
+        document.getElementById(
+            "new_warehouse_id"
+        ).value =
+            data.warehouse_id;
+    }
+);
+
+setTimeout(() => {
+
+    const toast =
+        document.getElementById(
+            "toast-message"
+        );
+
+    if (toast) {
+
+        toast.style.transition =
+            "opacity 0.5s";
+
+        toast.style.opacity = "0";
+
+        setTimeout(() => {
+            toast.remove();
+        }, 500);
+
+    }
+
+}, 1500);
+
+</script>
 
 {% endblock %}

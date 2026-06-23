@@ -6,6 +6,28 @@ Inventory
 
 {% block content %}
 
+{% if message %}
+
+    {% if message_type == "success" %}
+
+        <div id="toast-message" class="alert alert-success shadow-lg mb-6">
+            <span>
+                ✅ {{ message }}
+            </span>
+        </div>
+
+    {% else %}
+
+        <div id="toast-message" class="alert alert-error shadow-lg mb-6">
+            <span>
+                ❌ {{ message }}
+            </span>
+        </div>
+
+    {% endif %}
+
+{% endif %}
+
 <div class="flex justify-between items-start mb-8">
 
     <div>
@@ -174,62 +196,131 @@ Inventory
 
     <div class="modal-box max-w-3xl">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Add Inventory Record
         </h3>
 
-        <form>
+        <div class="mb-6 text-sm text-base-content/70">
+            Fields marked with
+            <span class="text-red-500 font-bold">*</span>
+            are required.
+        </div>
+
+        <form method="POST" action="/inventory/add">
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                <input
-                    type="number"
-                    placeholder="Product ID"
-                    class="input input-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Quantity
+                            <span class="text-red-500">*</span>
+                        </span>
+                    </label>
 
-                <input
-                    type="number"
-                    placeholder="Warehouse ID"
-                    class="input input-bordered w-full">
+                    <input
+                        type="number"
+                        step="0.01"
+                        name="quantity"
+                        class="input input-bordered w-full"
+                        required>
+                </div>
 
-                <input
-                    type="number"
-                    placeholder="Quantity"
-                    class="input input-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Product ID
+                        </span>
+                    </label>
 
-                <input
-                    type="number"
-                    placeholder="Minimum Quantity"
-                    class="input input-bordered w-full">
+                    <input
+                        type="number"
+                        name="product_id"
+                        class="input input-bordered w-full">
+                </div>
 
-                <input
-                    type="text"
-                    placeholder="Shelf Location"
-                    class="input input-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Warehouse ID
+                        </span>
+                    </label>
 
-                <select class="select select-bordered w-full">
+                    <input
+                        type="number"
+                        name="warehouse_id"
+                        class="input input-bordered w-full">
+                </div>
 
-                    <option disabled selected>
-                        Select Status
-                    </option>
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Minimum Quantity
+                        </span>
+                    </label>
 
-                    <option value="in_stock">
-                        In Stock
-                    </option>
+                    <input
+                        type="number"
+                        name="min_quantity"
+                        class="input input-bordered w-full">
+                </div>
 
-                    <option value="low">
-                        Low
-                    </option>
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Shelf Location
+                        </span>
+                    </label>
 
-                    <option value="out_of_stock">
-                        Out Of Stock
-                    </option>
+                    <input
+                        type="text"
+                        name="shelf_location"
+                        class="input input-bordered w-full">
+                </div>
 
-                </select>
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Status
+                        </span>
+                    </label>
 
-                <input
-                    type="date"
-                    class="input input-bordered w-full">
+                    <select
+                        name="status"
+                        class="select select-bordered w-full">
+
+                        <option value="">
+                            Select Status
+                        </option>
+
+                        <option value="in_stock">
+                            In Stock
+                        </option>
+
+                        <option value="low">
+                            Low
+                        </option>
+
+                        <option value="out_of_stock">
+                            Out Of Stock
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Last Update
+                        </span>
+                    </label>
+
+                    <input
+                        type="date"
+                        name="last_update"
+                        class="input input-bordered w-full">
+                </div>
 
             </div>
 
@@ -264,89 +355,115 @@ Inventory
 
 <dialog id="update_inventory_modal" class="modal">
 
-    <div class="modal-box max-w-3xl">
+    <div class="modal-box max-w-4xl">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Update Inventory Record
         </h3>
 
-        <input
-            type="number"
-            placeholder="Enter Inventory ID and press Enter"
-            class="input input-bordered w-full mb-6"
-            onkeydown="if(event.key==='Enter'){event.preventDefault();}">
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-            <input
-                type="number"
-                placeholder="Product ID"
-                class="input input-bordered w-full">
-
-            <input
-                type="number"
-                placeholder="Warehouse ID"
-                class="input input-bordered w-full">
-
-            <input
-                type="number"
-                placeholder="Quantity"
-                class="input input-bordered w-full">
-
-            <input
-                type="number"
-                placeholder="Minimum Quantity"
-                class="input input-bordered w-full">
-
-            <input
-                type="text"
-                placeholder="Shelf Location"
-                class="input input-bordered w-full">
-
-            <select class="select select-bordered w-full">
-
-                <option disabled selected>
-                    Select Status
-                </option>
-
-                <option value="in_stock">
-                    In Stock
-                </option>
-
-                <option value="low">
-                    Low
-                </option>
-
-                <option value="out_of_stock">
-                    Out Of Stock
-                </option>
-
-            </select>
-
-            <input
-                type="date"
-                class="input input-bordered w-full">
-
+        <div class="mb-6 text-sm text-base-content/70">
+            Enter Inventory ID and press Enter to load data.
         </div>
 
-        <div class="modal-action">
+        <form method="POST" action="/inventory/update">
 
-            <button
-                class="btn"
-                onclick="update_inventory_modal.close()">
+            <input
+                type="number"
+                id="update_inventory_id"
+                name="inventory_id"
+                placeholder="Inventory ID (Press Enter)"
+                class="input input-bordered w-full mb-6"
+                required>
 
-                Cancel
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-            </button>
+                <input
+                    type="number"
+                    step="0.01"
+                    id="update_quantity"
+                    name="quantity"
+                    placeholder="Quantity"
+                    class="input input-bordered w-full">
 
-            <button
-                class="btn btn-neutral">
+                <input
+                    type="number"
+                    id="update_product_id"
+                    name="product_id"
+                    placeholder="Product ID"
+                    class="input input-bordered w-full">
 
-                Update
+                <input
+                    type="number"
+                    id="update_warehouse_id"
+                    name="warehouse_id"
+                    placeholder="Warehouse ID"
+                    class="input input-bordered w-full">
 
-            </button>
+                <input
+                    type="number"
+                    id="update_min_quantity"
+                    name="min_quantity"
+                    placeholder="Minimum Quantity"
+                    class="input input-bordered w-full">
 
-        </div>
+                <input
+                    type="text"
+                    id="update_shelf_location"
+                    name="shelf_location"
+                    placeholder="Shelf Location"
+                    class="input input-bordered w-full">
+
+                <select
+                    id="update_status"
+                    name="status"
+                    class="select select-bordered w-full">
+
+                    <option value="">Select Status</option>
+
+                    <option value="in_stock">
+                        In Stock
+                    </option>
+
+                    <option value="low">
+                        Low
+                    </option>
+
+                    <option value="out_of_stock">
+                        Out Of Stock
+                    </option>
+
+                </select>
+
+                <input
+                    type="date"
+                    id="update_last_update"
+                    name="last_update"
+                    class="input input-bordered w-full">
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="update_inventory_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
+                    Update
+
+                </button>
+
+            </div>
+
+        </form>
 
     </div>
 
@@ -358,33 +475,45 @@ Inventory
 
     <div class="modal-box">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Delete Inventory Record
         </h3>
 
-        <input
-            type="number"
-            placeholder="Inventory ID"
-            class="input input-bordered w-full">
-
-        <div class="modal-action">
-
-            <button
-                class="btn"
-                onclick="delete_inventory_modal.close()">
-
-                Cancel
-
-            </button>
-
-            <button
-                class="btn btn-error">
-
-                Delete
-
-            </button>
-
+        <div class="mb-6 text-sm text-base-content/70">
+            Enter Inventory ID to delete.
         </div>
+
+        <form method="POST" action="/inventory/delete">
+
+            <input
+                type="number"
+                name="inventory_id"
+                placeholder="Inventory ID"
+                class="input input-bordered w-full"
+                required>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="delete_inventory_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-error">
+
+                    Delete
+
+                </button>
+
+            </div>
+
+        </form>
 
     </div>
 
@@ -453,5 +582,76 @@ Inventory
     </div>
 
 </div>
+
+<script>
+
+document.getElementById("update_inventory_id")
+.addEventListener("keydown", async function(event) {
+
+    if (event.key !== "Enter")
+        return;
+
+    event.preventDefault();
+
+    const inventoryId = this.value;
+
+    if (!inventoryId)
+        return;
+
+    const response =
+        await fetch(`/inventory/${inventoryId}`);
+
+    if (!response.ok) {
+
+        alert("Inventory record not found");
+        return;
+    }
+
+    const data = await response.json();
+
+    document.getElementById("update_quantity").value =
+        data.quantity || "";
+
+    document.getElementById("update_product_id").value =
+        data.product_id || "";
+
+    document.getElementById("update_warehouse_id").value =
+        data.warehouse_id || "";
+
+    document.getElementById("update_min_quantity").value =
+        data.min_quantity || "";
+
+    document.getElementById("update_shelf_location").value =
+        data.shelf_location || "";
+
+    document.getElementById("update_status").value =
+        data.status || "";
+
+    document.getElementById("update_last_update").value =
+        data.last_update || "";
+});
+
+</script>
+
+<script>
+
+setTimeout(() => {
+
+    const toast = document.getElementById("toast-message");
+
+    if (toast) {
+
+        toast.style.transition = "opacity 0.5s";
+        toast.style.opacity = "0";
+
+        setTimeout(() => {
+            toast.remove();
+        }, 500);
+
+    }
+
+}, 1500);
+
+</script>
 
 {% endblock %}

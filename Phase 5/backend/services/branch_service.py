@@ -20,7 +20,8 @@ def get_all_branches():
       b.opening_date
     FROM branch b
     LEFT JOIN city c ON b.city_id = c.city_id
-    ORDER BY b.branch_id DESC;
+    ORDER BY b.branch_id DESC
+    LIMIT 500;
     """)
 
     rows = cur.fetchall()

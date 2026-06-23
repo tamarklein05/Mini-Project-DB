@@ -6,6 +6,24 @@ Supplies
 
 {% block content %}
 
+{% if message %}
+
+    {% if message_type == "success" %}
+
+        <div id="toast-message" class="alert alert-success shadow-lg mb-6">
+            <span>✅ {{ message }}</span>
+        </div>
+
+    {% else %}
+
+        <div id="toast-message" class="alert alert-error shadow-lg mb-6">
+            <span>❌ {{ message }}</span>
+        </div>
+
+    {% endif %}
+
+{% endif %}
+
 <div class="flex justify-between items-start mb-8">
 
     <div>
@@ -113,6 +131,246 @@ Supplies
 
 </div>
 
+<!-- ADD SUPPLY -->
+
+<dialog id="add_supply_modal" class="modal">
+
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-4">
+            Add Supply
+        </h3>
+
+        <div class="mb-6 text-sm text-base-content/70">
+            Fields marked with
+            <span class="text-red-500 font-bold">*</span>
+            are required.
+        </div>
+
+        <form method="POST" action="/supplies/add">
+
+            <div class="grid grid-cols-1 gap-4">
+
+                <div>
+
+                    <label class="label">
+                        <span class="label-text">
+                            Supplier ID
+                            <span class="text-red-500">*</span>
+                        </span>
+                    </label>
+
+                    <input
+                        type="number"
+                        name="supplier_id"
+                        class="input input-bordered w-full"
+                        required>
+
+                </div>
+
+                <div>
+
+                    <label class="label">
+                        <span class="label-text">
+                            Inventory ID
+                            <span class="text-red-500">*</span>
+                        </span>
+                    </label>
+
+                    <input
+                        type="number"
+                        name="inventory_id"
+                        class="input input-bordered w-full"
+                        required>
+
+                </div>
+
+                <div>
+
+                    <label class="label">
+                        <span class="label-text">
+                            Delivery Date
+                            <span class="text-red-500">*</span>
+                        </span>
+                    </label>
+
+                    <input
+                        type="date"
+                        name="delivery_time"
+                        class="input input-bordered w-full"
+                        required>
+
+                </div>
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="add_supply_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
+                    Save
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+<!-- UPDATE SUPPLY -->
+
+<dialog id="update_supply_modal" class="modal">
+
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-4">
+            Update Supply
+        </h3>
+
+        <div class="mb-6 text-sm text-base-content/70">
+            Enter all primary key fields and press Enter in Delivery Date.
+        </div>
+
+        <form method="POST" action="/supplies/update">
+
+            <div class="grid grid-cols-1 gap-4">
+
+                <input
+                    type="number"
+                    id="update_supplier_id"
+                    name="supplier_id"
+                    placeholder="Supplier ID"
+                    class="input input-bordered w-full"
+                    required>
+
+                <input
+                    type="number"
+                    id="update_inventory_id"
+                    name="inventory_id"
+                    placeholder="Inventory ID"
+                    class="input input-bordered w-full"
+                    required>
+
+                <input
+                    type="date"
+                    id="old_delivery_time"
+                    name="old_delivery_time"
+                    class="input input-bordered w-full"
+                    required>
+
+                <input
+                    type="date"
+                    id="new_delivery_time"
+                    name="new_delivery_time"
+                    class="input input-bordered w-full"
+                    required>
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="update_supply_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
+                    Update
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</dialog>
+
+<!-- DELETE SUPPLY -->
+
+<dialog id="delete_supply_modal" class="modal">
+
+    <div class="modal-box">
+
+        <h3 class="font-bold text-xl mb-4">
+            Delete Supply
+        </h3>
+
+        <form method="POST" action="/supplies/delete">
+
+            <div class="grid grid-cols-1 gap-4">
+
+                <input
+                    type="number"
+                    name="supplier_id"
+                    placeholder="Supplier ID"
+                    class="input input-bordered w-full"
+                    required>
+
+                <input
+                    type="number"
+                    name="inventory_id"
+                    placeholder="Inventory ID"
+                    class="input input-bordered w-full"
+                    required>
+
+                <input
+                    type="date"
+                    name="delivery_time"
+                    class="input input-bordered w-full"
+                    required>
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="delete_supply_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-error">
+
+                    Delete
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</dialog>
+
 <!-- DETAILS -->
 <dialog id="supply_details_modal" class="modal">
     <div class="modal-box">
@@ -148,5 +406,80 @@ Supplies
 
     </div>
 </dialog>
+
+<script>
+
+document.getElementById(
+    "old_delivery_time"
+).addEventListener(
+    "keydown",
+    async function(event) {
+
+        if (event.key !== "Enter")
+            return;
+
+        event.preventDefault();
+
+        const supplierId =
+            document.getElementById(
+                "update_supplier_id"
+            ).value;
+
+        const inventoryId =
+            document.getElementById(
+                "update_inventory_id"
+            ).value;
+
+        const deliveryTime =
+            document.getElementById(
+                "old_delivery_time"
+            ).value;
+
+        const response =
+            await fetch(
+                `/supplies/${supplierId}/${inventoryId}/${deliveryTime}`
+            );
+
+        if (!response.ok) {
+
+            alert(
+                "Supply record not found"
+            );
+
+            return;
+        }
+
+        const data =
+            await response.json();
+
+        document.getElementById(
+            "new_delivery_time"
+        ).value =
+            data.delivery_time;
+    }
+);
+
+setTimeout(() => {
+
+    const toast =
+        document.getElementById(
+            "toast-message"
+        );
+
+    if (toast) {
+
+        toast.style.transition =
+            "opacity 0.5s";
+
+        toast.style.opacity = "0";
+
+        setTimeout(() => {
+            toast.remove();
+        }, 500);
+    }
+
+}, 1500);
+
+</script>
 
 {% endblock %}

@@ -6,6 +6,24 @@ Warehouses
 
 {% block content %}
 
+{% if message %}
+
+    {% if message_type == "success" %}
+
+        <div id="toast-message" class="alert alert-success shadow-lg mb-6">
+            <span>✅ {{ message }}</span>
+        </div>
+
+    {% else %}
+
+        <div id="toast-message" class="alert alert-error shadow-lg mb-6">
+            <span>❌ {{ message }}</span>
+        </div>
+
+    {% endif %}
+
+{% endif %}
+
 <div class="flex justify-between items-start mb-8">
 
     <div>
@@ -144,40 +162,87 @@ Warehouses
 
 <dialog id="add_warehouse_modal" class="modal">
 
-    <div class="modal-box max-w-3xl">
+    <div class="modal-box max-w-4xl">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Add Warehouse
         </h3>
 
-        <form>
+        <div class="mb-6 text-sm text-base-content/70">
+            Fields marked with
+            <span class="text-red-500 font-bold">*</span>
+            are required.
+        </div>
+
+        <form method="POST" action="/warehouses/add">
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                <input
-                    type="text"
-                    placeholder="Warehouse Name"
-                    class="input input-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Warehouse Name
+                        </span>
+                    </label>
 
-                <input
-                    type="number"
-                    placeholder="Capacity"
-                    class="input input-bordered w-full">
+                    <input
+                        type="text"
+                        name="warehouse_name"
+                        class="input input-bordered w-full">
+                </div>
 
-                <input
-                    type="number"
-                    placeholder="Employee ID"
-                    class="input input-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Capacity
+                        </span>
+                    </label>
 
-                <input
-                    type="number"
-                    placeholder="City ID"
-                    class="input input-bordered w-full">
+                    <input
+                        type="number"
+                        step="0.01"
+                        name="capacity"
+                        class="input input-bordered w-full">
+                </div>
 
-                <input
-                    type="number"
-                    placeholder="Work ID"
-                    class="input input-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Employee ID
+                        </span>
+                    </label>
+
+                    <input
+                        type="number"
+                        name="employee_id"
+                        class="input input-bordered w-full">
+                </div>
+
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            City ID
+                        </span>
+                    </label>
+
+                    <input
+                        type="number"
+                        name="city_id"
+                        class="input input-bordered w-full">
+                </div>
+
+                <div>
+                    <label class="label">
+                        <span class="label-text">
+                            Work ID
+                        </span>
+                    </label>
+
+                    <input
+                        type="number"
+                        name="work_id"
+                        class="input input-bordered w-full">
+                </div>
 
             </div>
 
@@ -187,17 +252,13 @@ Warehouses
                     type="button"
                     class="btn"
                     onclick="add_warehouse_modal.close()">
-
                     Cancel
-
                 </button>
 
                 <button
                     type="submit"
                     class="btn btn-neutral">
-
                     Save
-
                 </button>
 
             </div>
@@ -212,65 +273,84 @@ Warehouses
 
 <dialog id="update_warehouse_modal" class="modal">
 
-    <div class="modal-box max-w-3xl">
+    <div class="modal-box max-w-4xl">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Update Warehouse
         </h3>
 
-        <input
-            type="number"
-            placeholder="Enter Warehouse ID and press Enter"
-            class="input input-bordered w-full mb-6"
-            onkeydown="if(event.key==='Enter'){event.preventDefault();}">
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-            <input
-                type="text"
-                placeholder="Warehouse Name"
-                class="input input-bordered w-full">
-
-            <input
-                type="number"
-                placeholder="Capacity"
-                class="input input-bordered w-full">
-
-            <input
-                type="number"
-                placeholder="Employee ID"
-                class="input input-bordered w-full">
-
-            <input
-                type="number"
-                placeholder="City ID"
-                class="input input-bordered w-full">
-
-            <input
-                type="number"
-                placeholder="Work ID"
-                class="input input-bordered w-full">
-
+        <div class="mb-6 text-sm text-base-content/70">
+            Enter Warehouse ID and press Enter.
         </div>
 
-        <div class="modal-action">
+        <form method="POST" action="/warehouses/update">
 
-            <button
-                class="btn"
-                onclick="update_warehouse_modal.close()">
+            <input
+                type="number"
+                id="update_warehouse_id"
+                name="warehouse_id"
+                placeholder="Warehouse ID"
+                class="input input-bordered w-full mb-6"
+                required>
 
-                Cancel
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-            </button>
+                <input
+                    type="text"
+                    id="update_warehouse_name"
+                    name="warehouse_name"
+                    placeholder="Warehouse Name"
+                    class="input input-bordered w-full">
 
-            <button
-                class="btn btn-neutral">
+                <input
+                    type="number"
+                    step="0.01"
+                    id="update_capacity"
+                    name="capacity"
+                    placeholder="Capacity"
+                    class="input input-bordered w-full">
 
-                Update
+                <input
+                    type="number"
+                    id="update_employee_id"
+                    name="employee_id"
+                    placeholder="Employee ID"
+                    class="input input-bordered w-full">
 
-            </button>
+                <input
+                    type="number"
+                    id="update_city_id"
+                    name="city_id"
+                    placeholder="City ID"
+                    class="input input-bordered w-full">
 
-        </div>
+                <input
+                    type="number"
+                    id="update_work_id"
+                    name="work_id"
+                    placeholder="Work ID"
+                    class="input input-bordered w-full">
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="update_warehouse_modal.close()">
+                    Cancel
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+                    Update
+                </button>
+
+            </div>
+
+        </form>
 
     </div>
 
@@ -282,33 +362,37 @@ Warehouses
 
     <div class="modal-box">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Delete Warehouse
         </h3>
 
-        <input
-            type="number"
-            placeholder="Warehouse ID"
-            class="input input-bordered w-full">
+        <form method="POST" action="/warehouses/delete">
 
-        <div class="modal-action">
+            <input
+                type="number"
+                name="warehouse_id"
+                placeholder="Warehouse ID"
+                class="input input-bordered w-full"
+                required>
 
-            <button
-                class="btn"
-                onclick="delete_warehouse_modal.close()">
+            <div class="modal-action">
 
-                Cancel
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="delete_warehouse_modal.close()">
+                    Cancel
+                </button>
 
-            </button>
+                <button
+                    type="submit"
+                    class="btn btn-error">
+                    Delete
+                </button>
 
-            <button
-                class="btn btn-error">
+            </div>
 
-                Delete
-
-            </button>
-
-        </div>
+        </form>
 
     </div>
 
@@ -372,4 +456,86 @@ Warehouses
 
 </div>
 
+<script>
+
+document.getElementById(
+    "update_warehouse_id"
+).addEventListener(
+    "keydown",
+    async function(event) {
+
+        if (event.key !== "Enter")
+            return;
+
+        event.preventDefault();
+
+        const warehouseId = this.value;
+
+        const response =
+            await fetch(
+                `/warehouses/${warehouseId}`
+            );
+
+        if (!response.ok) {
+
+            alert(
+                "Warehouse not found"
+            );
+
+            return;
+        }
+
+        const data =
+            await response.json();
+
+        document.getElementById(
+            "update_warehouse_name"
+        ).value =
+            data.warehouse_name || "";
+
+        document.getElementById(
+            "update_capacity"
+        ).value =
+            data.capacity || "";
+
+        document.getElementById(
+            "update_employee_id"
+        ).value =
+            data.employee_id || "";
+
+        document.getElementById(
+            "update_city_id"
+        ).value =
+            data.city_id || "";
+
+        document.getElementById(
+            "update_work_id"
+        ).value =
+            data.work_id || "";
+    }
+);
+
+setTimeout(() => {
+
+    const toast =
+        document.getElementById(
+            "toast-message"
+        );
+
+    if (toast) {
+
+        toast.style.transition =
+            "opacity 0.5s";
+
+        toast.style.opacity = "0";
+
+        setTimeout(() => {
+            toast.remove();
+        }, 500);
+
+    }
+
+}, 1500);
+
+</script>
 {% endblock %}

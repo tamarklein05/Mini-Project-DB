@@ -137,57 +137,104 @@ Branches
 </div>
 
 <!-- ADD BRANCH -->
+
 <dialog id="add_branch_modal" class="modal">
+
     <div class="modal-box max-w-4xl">
 
-        <h3 class="font-bold text-xl mb-6">
+        <h3 class="font-bold text-xl mb-4">
             Add Branch
         </h3>
+
+        <div class="mb-6 text-sm text-base-content/70">
+            Fields marked with
+            <span class="text-red-500 font-bold">*</span>
+            are required.
+        </div>
 
         <form method="POST" action="/branches/add">
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                <input
-                    type="text"
-                    name="branch_name"
-                    placeholder="Branch Name"
-                    class="input input-bordered w-full"
-                    required>
+                <div>
+                    <label class="label">
+                        <span class="label-text font-medium">
+                            Branch Name
+                            <span class="text-red-500">*</span>
+                        </span>
+                    </label>
 
-                <input
-                    type="text"
-                    name="branch_address"
-                    placeholder="Branch Address"
-                    class="input input-bordered w-full">
+                    <input
+                        type="text"
+                        name="branch_name"
+                        class="input input-bordered w-full"
+                        required>
+                </div>
 
-                <input
-                    type="text"
-                    name="phone"
-                    placeholder="Phone"
-                    class="input input-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text font-medium">
+                            Branch Address
+                        </span>
+                    </label>
 
-                <input
-                    type="number"
-                    name="city_id"
-                    placeholder="City ID"
-                    class="input input-bordered w-full">
+                    <input
+                        type="text"
+                        name="branch_address"
+                        class="input input-bordered w-full">
+                </div>
 
-                <input
-                    type="number"
-                    name="work_id"
-                    placeholder="Work ID"
-                    class="input input-bordered w-full">
+                <div>
+                    <label class="label">
+                        <span class="label-text font-medium">
+                            Phone
+                        </span>
+                    </label>
 
-                <input
-                    type="date"
-                    name="opening_date"
-                    class="input input-bordered w-full">
-                <input type="text" placeholder="Branch Name" class="input input-bordered w-full">
-                <input type="text" placeholder="Branch Address" class="input input-bordered w-full">
-                <input type="text" placeholder="Phone" class="input input-bordered w-full">
-                <input type="text" placeholder="City ID" class="input input-bordered w-full">
-                <input type="date" class="input input-bordered w-full">
+                    <input
+                        type="text"
+                        name="phone"
+                        class="input input-bordered w-full">
+                </div>
+
+                <div>
+                    <label class="label">
+                        <span class="label-text font-medium">
+                            City ID
+                        </span>
+                    </label>
+
+                    <input
+                        type="number"
+                        name="city_id"
+                        class="input input-bordered w-full">
+                </div>
+
+                <div>
+                    <label class="label">
+                        <span class="label-text font-medium">
+                            Work ID
+                        </span>
+                    </label>
+
+                    <input
+                        type="number"
+                        name="work_id"
+                        class="input input-bordered w-full">
+                </div>
+
+                <div>
+                    <label class="label">
+                        <span class="label-text font-medium">
+                            Opening Date
+                        </span>
+                    </label>
+
+                    <input
+                        type="date"
+                        name="opening_date"
+                        class="input input-bordered w-full">
+                </div>
 
             </div>
 
@@ -215,6 +262,7 @@ Branches
         </form>
 
     </div>
+
 </dialog>
 
 <!-- UPDATE BRANCH -->
@@ -277,11 +325,6 @@ Branches
                     id="update_opening_date"
                     name="opening_date"
                     class="input input-bordered w-full">
-            <input type="text" placeholder="Branch Name" class="input input-bordered w-full">
-            <input type="text" placeholder="Branch Address" class="input input-bordered w-full">
-            <input type="text" placeholder="Phone" class="input input-bordered w-full">
-            <input type="text" placeholder="City ID" class="input input-bordered w-full">
-            <input type="date" class="input input-bordered w-full">
 
             </div>
 
