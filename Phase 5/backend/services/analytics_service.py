@@ -8,38 +8,41 @@ from database import get_connection
 def get_shipments_by_status(status):
 
     conn = get_connection()
-    cur = conn.cursor()
 
     try:
-        cur.execute(
-            "SELECT get_shipments_by_status(%s)",
-            (status,)
-        )
+        with conn.cursor() as cur:
 
-        cursor_name = cur.fetchone()[0]
+            cur.execute(
+                "SELECT get_shipments_by_status(%s)",
+                (status,)
+            )
 
-        cur.execute(f'SELECT * FROM "{cursor_name}"')
-        rows = cur.fetchall()
+            cursor_name = cur.fetchone()[0]
 
-        result = []
+            cur.execute(
+                f'FETCH ALL FROM "{cursor_name}"'
+            )
 
-        for row in rows:
-            result.append({
-                "shipment_id": row[0],
-                "status": row[1],
-                "tracking_number": row[2],
-                "expected_arrival_date": row[3],
-                "actual_arrival_date": row[4],
-                "notes": row[5],
-                "shipping_company_name": row[6],
-                "contact_phone": row[7],
-                "vehicle_type": row[8]
-            })
+            rows = cur.fetchall()
 
-        return result
+            result = []
+
+            for row in rows:
+                result.append({
+                    "shipment_id": row[0],
+                    "status": row[1],
+                    "tracking_number": row[2],
+                    "expected_arrival_date": row[3],
+                    "actual_arrival_date": row[4],
+                    "notes": row[5],
+                    "shipping_company_name": row[6],
+                    "contact_phone": row[7],
+                    "vehicle_type": row[8]
+                })
+
+            return result
 
     finally:
-        cur.close()
         conn.close()
 
 
@@ -60,7 +63,11 @@ def get_shipments_by_company(company_id):
 
         cursor_name = cur.fetchone()[0]
 
-        cur.execute(f'SELECT * FROM "{cursor_name}"')
+        # במקום SELECT * FROM cursor
+        cur.execute(
+            f'FETCH ALL FROM "{cursor_name}"'
+        )
+
         rows = cur.fetchall()
 
         result = []
