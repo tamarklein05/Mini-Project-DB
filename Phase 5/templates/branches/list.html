@@ -6,6 +6,32 @@ Branches
 
 {% block content %}
 
+{% if message %}
+
+    {% if message_type == "success" %}
+
+        <div id="toast-message" class="alert alert-success shadow-lg mb-6">
+
+            <span>
+                ✅ {{ message }}
+            </span>
+
+        </div>
+
+    {% else %}
+
+        <div id="toast-message" class="alert alert-error shadow-lg mb-6">
+
+            <span>
+                ❌ {{ message }}
+            </span>
+
+        </div>
+
+    {% endif %}
+
+{% endif %}
+
 <div class="flex justify-between items-start mb-8">
 
     <div>
@@ -118,21 +144,67 @@ Branches
             Add Branch
         </h3>
 
-        <form>
+        <form method="POST" action="/branches/add">
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-                <input type="text" placeholder="Branch Name" class="input input-bordered w-full">
-                <input type="text" placeholder="Branch Address" class="input input-bordered w-full">
-                <input type="text" placeholder="Phone" class="input input-bordered w-full">
-                <input type="text" placeholder="City Name" class="input input-bordered w-full">
-                <input type="date" class="input input-bordered w-full">
+                <input
+                    type="text"
+                    name="branch_name"
+                    placeholder="Branch Name"
+                    class="input input-bordered w-full"
+                    required>
+
+                <input
+                    type="text"
+                    name="branch_address"
+                    placeholder="Branch Address"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="text"
+                    name="phone"
+                    placeholder="Phone"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    name="city_id"
+                    placeholder="City ID"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    name="work_id"
+                    placeholder="Work ID"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="date"
+                    name="opening_date"
+                    class="input input-bordered w-full">
 
             </div>
 
             <div class="modal-action">
-                <button type="button" class="btn" onclick="add_branch_modal.close()">Cancel</button>
-                <button type="submit" class="btn btn-neutral">Save</button>
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="add_branch_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
+                    Save
+
+                </button>
+
             </div>
 
         </form>
@@ -143,26 +215,89 @@ Branches
 <!-- UPDATE BRANCH -->
 <dialog id="update_branch_modal" class="modal">
     <div class="modal-box">
+
         <h3 class="font-bold text-xl mb-6">
             Update Branch
         </h3>
 
-        <input type="number" placeholder="Branch ID" class="input input-bordered w-full mb-4">
+        <form method="POST" action="/branches/update">
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <input
+                type="number"
+                id="update_branch_id"
+                name="branch_id"
+                placeholder="Branch ID (Press Enter)"
+                class="input input-bordered w-full mb-4"
+                required>
 
-            <input type="text" placeholder="Branch Name" class="input input-bordered w-full">
-            <input type="text" placeholder="Branch Address" class="input input-bordered w-full">
-            <input type="text" placeholder="Phone" class="input input-bordered w-full">
-            <input type="text" placeholder="City Name" class="input input-bordered w-full">
-            <input type="date" class="input input-bordered w-full">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-        </div>
+                <input
+                    type="text"
+                    id="update_branch_name"
+                    name="branch_name"
+                    placeholder="Branch Name"
+                    class="input input-bordered w-full">
 
-        <div class="modal-action">
-            <button class="btn" onclick="update_branch_modal.close()">Cancel</button>
-            <button class="btn btn-neutral">Update</button>
-        </div>
+                <input
+                    type="text"
+                    id="update_branch_address"
+                    name="branch_address"
+                    placeholder="Branch Address"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="text"
+                    id="update_phone"
+                    name="phone"
+                    placeholder="Phone"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    id="update_city_id"
+                    name="city_id"
+                    placeholder="City ID"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="number"
+                    id="update_work_id"
+                    name="work_id"
+                    placeholder="Work ID"
+                    class="input input-bordered w-full">
+
+                <input
+                    type="date"
+                    id="update_opening_date"
+                    name="opening_date"
+                    class="input input-bordered w-full">
+
+            </div>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="update_branch_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-neutral">
+
+                    Update
+
+                </button>
+
+            </div>
+
+        </form>
+
     </div>
 </dialog>
 
@@ -174,12 +309,37 @@ Branches
             Delete Branch
         </h3>
 
-        <input type="number" placeholder="Branch ID" class="input input-bordered w-full">
+        <form method="POST" action="/branches/delete">
 
-        <div class="modal-action">
-            <button class="btn" onclick="delete_branch_modal.close()">Cancel</button>
-            <button class="btn btn-error">Delete</button>
-        </div>
+            <input
+                type="number"
+                name="branch_id"
+                placeholder="Branch ID"
+                class="input input-bordered w-full"
+                required>
+
+            <div class="modal-action">
+
+                <button
+                    type="button"
+                    class="btn"
+                    onclick="delete_branch_modal.close()">
+
+                    Cancel
+
+                </button>
+
+                <button
+                    type="submit"
+                    class="btn btn-error">
+
+                    Delete
+
+                </button>
+
+            </div>
+
+        </form>
 
     </div>
 </dialog>
@@ -203,10 +363,78 @@ Branches
         </div>
 
         <div class="modal-action">
-            <button class="btn" onclick="branch_details_modal.close()">Close</button>
+            <button class="btn" onclick="branch_details_modal.close()">
+                Close
+            </button>
         </div>
 
     </div>
 </dialog>
+
+<script>
+
+document.getElementById("update_branch_id")
+    .addEventListener("keydown", async function(event) {
+
+    if (event.key !== "Enter")
+        return;
+
+    event.preventDefault();
+
+    const branchId = this.value;
+
+    if (!branchId)
+        return;
+
+    const response = await fetch(`/branches/${branchId}`);
+
+    if (!response.ok) {
+        alert("Branch not found");
+        return;
+    }
+
+    const data = await response.json();
+
+    document.getElementById("update_branch_name").value =
+        data.branch_name || "";
+
+    document.getElementById("update_branch_address").value =
+        data.branch_address || "";
+
+    document.getElementById("update_phone").value =
+        data.phone || "";
+
+    document.getElementById("update_city_id").value =
+        data.city_id || "";
+
+    document.getElementById("update_work_id").value =
+        data.work_id || "";
+
+    document.getElementById("update_opening_date").value =
+        data.opening_date || "";
+});
+
+</script>
+
+<script>
+
+setTimeout(() => {
+
+    const toast = document.getElementById("toast-message");
+
+    if (toast) {
+
+        toast.style.transition = "opacity 0.5s";
+
+        toast.style.opacity = "0";
+
+        setTimeout(() => {
+            toast.remove();
+        }, 500);
+    }
+
+}, 1500);
+
+</script>
 
 {% endblock %}
