@@ -52,8 +52,8 @@ Transports From
 
                 <thead>
                     <tr>
-                        <th>Warehouse ID</th>
-                        <th>Company ID</th>
+                        <th>Warehouse Name</th>
+                        <th>Shipping Company</th>
                     </tr>
                 </thead>
 
@@ -66,8 +66,8 @@ Transports From
                     <tr class="cursor-pointer hover:bg-base-200"
                         onclick="transport_details_modal.showModal()">
 
-                        <td>{{ item.warehouse_id }}</td>
-                        <td>{{ item.company_id }}</td>
+                        <td>{{ item.warehouse_name }}</td>
+                        <td>{{ item.company_name }}</td>
 
                     </tr>
 
@@ -172,10 +172,10 @@ Transports From
 
         <div class="grid grid-cols-2 gap-4">
 
-            <div><strong>Warehouse ID:</strong></div>
+            <div><strong>Warehouse Name:</strong></div>
             <div>...</div>
 
-            <div><strong>Company ID:</strong></div>
+            <div><strong>Shipping Company:</strong></div>
             <div>...</div>
 
         </div>

@@ -7,7 +7,6 @@ from database import get_connection
 # GET ALL BRANCHES
 # -----------------------------
 def get_all_branches():
-
     conn = get_connection()
     cur = conn.cursor()
 
@@ -45,11 +44,11 @@ def get_all_branches():
 
     return branches
 
+
 # -----------------------------
 # GET TOTAL BRANCHES
 # -----------------------------
 def get_total_branches():
-
     conn = get_connection()
     cur = conn.cursor()
 
