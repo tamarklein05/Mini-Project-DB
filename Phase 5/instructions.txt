@@ -1,0 +1,206 @@
+====================================================
+SOLEFLOW LOGISTICS
+SYSTEM EXECUTION INSTRUCTIONS
+====================================================
+
+----------------------------------------------------
+PREREQUISITES
+----------------------------------------------------
+
+Before running the system, make sure the following
+software is installed:
+
+1. Python 3.10 or newer
+2. PostgreSQL
+3. pgAdmin
+4. Git (optional)
+
+----------------------------------------------------
+PROJECT STRUCTURE
+----------------------------------------------------
+
+Project Root
+│
+├── backend
+│   ├── routers
+│   ├── services
+│   ├── database.py
+│   └── main.py
+│
+├── frontend
+│   ├── html files
+│   ├── css
+│   └── javascript
+│
+├── requirements.txt
+
+----------------------------------------------------
+STEP 1 - CREATE VIRTUAL ENVIRONMENT
+----------------------------------------------------
+
+Open a terminal in the project directory.
+
+    python -m venv venv
+
+Activate:
+
+    venv\Scripts\activate
+
+----------------------------------------------------
+STEP 2 - INSTALL REQUIRED PACKAGES
+----------------------------------------------------
+
+Run:
+
+    pip install -r requirements.txt
+
+This will install all required dependencies,
+including:
+
+- FastAPI
+- Uvicorn
+- psycopg2
+- Pydantic
+- Any additional project packages
+
+----------------------------------------------------
+STEP 3 - RESTORE DATABASE
+----------------------------------------------------
+
+Open PostgreSQL / pgAdmin.
+
+Create the project database.
+
+Verify that all tables, functions, procedures,
+views and triggers were successfully imported.
+
+----------------------------------------------------
+STEP 4 - CONFIGURE DATABASE CONNECTION
+----------------------------------------------------
+
+Open:
+
+    backend/database.py
+
+Update the connection parameters according to your
+local PostgreSQL installation.
+
+Example:
+
+    DB_HOST = "localhost"
+    DB_NAME = "FootwearDB"
+    DB_USER = "postgres"
+    DB_PASSWORD = "your_password"
+    DB_PORT = "5432"
+
+Save the file.
+
+----------------------------------------------------
+STEP 5 - START POSTGRESQL
+----------------------------------------------------
+
+Verify that PostgreSQL service is running.
+
+You can test the connection using pgAdmin.
+
+----------------------------------------------------
+STEP 6 - RUN THE BACKEND SERVER
+----------------------------------------------------
+
+Navigate to the backend folder:
+
+    cd backend
+
+Run:
+
+    uvicorn main:app --reload
+
+Expected output:
+
+    Uvicorn running on:
+    http://127.0.0.1:8000
+
+Keep this terminal open while using the system.
+
+----------------------------------------------------
+SYSTEM FEATURES
+----------------------------------------------------
+
+The application supports:
+
+- Create records
+- View records
+- Update records
+- Delete records
+
+For the following entities:
+
+- Products
+- Suppliers
+- Warehouses
+- Branches
+- Employees
+- Inventory
+- Shipping Companies
+- Shipments
+- Cities
+- Work At
+- Product Suppliers
+- Branch Warehouse
+
+----------------------------------------------------
+ANALYTICS FEATURES
+----------------------------------------------------
+
+The Analytics Dashboard supports:
+
+1. Shipments By Status
+   (Database Function)
+
+2. Shipments By Company
+   (Database Function)
+
+3. Top Product Category Per Region
+   (Analytical Query)
+
+4. Employees Hired Per Year
+   (Analytical Query)
+
+----------------------------------------------------
+PROCEDURE INTEGRATION
+----------------------------------------------------
+
+The system includes integration with the
+update_shipment_status() procedure.
+
+Users can:
+
+- Select a shipment
+- Choose a new status
+- Add a note
+- Execute the procedure
+
+The system validates business rules and updates
+the shipment accordingly.
+
+----------------------------------------------------
+TROUBLESHOOTING
+----------------------------------------------------
+
+If the frontend does not load data:
+
+1. Verify PostgreSQL is running.
+2. Verify backend server is running.
+3. Verify database connection settings.
+4. Verify no firewall blocks port 8000.
+5. Check terminal logs for FastAPI errors.
+
+If required packages are missing:
+
+    pip install -r requirements.txt
+
+----------------------------------------------------
+END OF DOCUMENT
+----------------------------------------------------
+SoleFlow Logistics
+Footwear Supply Chain Management System
