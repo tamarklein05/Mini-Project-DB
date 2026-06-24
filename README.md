@@ -16,6 +16,7 @@
 - [Phase 2: Queries](#phase-2-queries)  
 - [Phase 3: Integration & Views](#phase-3-integration--views)
 - [Phase 4: PL/pgSQL](#phase-4-plpgsql)
+- [Phase 5: Application Development & User Interface](#phase-5-application-development--user-interface)
 
 ---
 
@@ -1660,3 +1661,470 @@ Because the salary increase exceeds the allowed limit, the trigger blocks the up
 #### Result
 
 The trigger successfully enforces the salary increase policy by preventing excessive salary raises while allowing reasonable salary updates to be applied.
+
+---
+
+# Phase 5: Application Development & User Interface
+
+## Overview
+
+In Phase 5, the database system was extended into a complete web application for managing the Footwear Supply Chain system.
+
+The application provides a user-friendly graphical interface that allows users to interact with the database without writing SQL queries. Through the web interface, users can manage suppliers, products, warehouses, branches, employees, inventory records, shipping companies, shipments, and all supporting entities.
+
+The system integrates all database functionality developed in previous phases, including:
+
+- CRUD operations (Create, Read, Update, Delete)
+- Views
+- PL/pgSQL Functions
+- PL/pgSQL Procedures
+- Business Logic Validation
+- Trigger Enforcement
+- Dashboard Analytics
+- Real-Time Database Updates
+
+The application serves as a complete logistics management platform for retail footwear supply chain operations.
+
+---
+
+## Technologies Used
+
+### Backend
+
+The backend was implemented using:
+
+- Python
+- FastAPI
+- PostgreSQL
+- psycopg2
+- Uvicorn
+
+Responsibilities:
+
+- Database communication
+- API endpoints
+- Business logic execution
+- Function and procedure invocation
+- Data validation
+- Error handling
+
+---
+
+### Frontend
+
+The user interface was implemented using:
+
+- HTML5
+- CSS3
+- JavaScript
+- Tailwind CSS
+
+Responsibilities:
+
+- Responsive user interface
+- Dynamic forms
+- CRUD operations
+- Dashboard presentation
+- Analytics display
+- Modal dialogs
+- User notifications
+
+---
+
+## System Architecture
+
+```text
+Frontend (HTML + CSS + JavaScript)
+                |
+                v
+        FastAPI Backend
+                |
+                v
+          PostgreSQL
+```
+
+The frontend communicates with the FastAPI backend through REST API endpoints.
+
+The backend performs database operations and returns JSON responses that are dynamically rendered in the user interface.
+
+---
+
+# Running the Application
+
+## 1. Create Virtual Environment
+
+```bash
+python -m venv venv
+```
+
+Activate:
+
+```bash
+venv\Scripts\activate
+```
+
+---
+
+## 2. Install Requirements
+
+```bash
+pip install -r requirements.txt
+```
+
+---
+
+## 3. Configure PostgreSQL Connection
+
+Update the database connection details inside:
+
+```text
+backend/database.py
+```
+
+Example:
+
+```python
+DB_HOST = "localhost"
+DB_NAME = "FootwearDB"
+DB_USER = "postgres"
+DB_PASSWORD = "password"
+DB_PORT = "5432"
+```
+
+---
+
+## 4. Start PostgreSQL
+
+Ensure PostgreSQL is running and the database has been restored from the latest backup.
+
+---
+
+## 5. Run the Backend
+
+Navigate to the backend folder:
+
+```bash
+cd backend
+```
+
+Run:
+
+```bash
+uvicorn main:app --reload
+```
+
+The backend will be available at:
+
+```text
+http://127.0.0.1:8000
+```
+---
+
+# Main Dashboard
+
+The dashboard provides a high-level overview of the logistics system.
+
+Displayed information includes:
+
+- Total Products
+- Total Suppliers
+- Total Warehouses
+- Total Employees
+- Total Shipments
+- Total Shipping Companies
+
+In addition, shipment statistics are visualized through charts showing shipment distribution by status.
+
+### Screenshot
+
+<img width="1920" height="865" alt="dashboardscreen" src="https://github.com/user-attachments/assets/0e100a27-e5b6-4288-8c17-db3eaff31177" />
+
+---
+
+# Generic Entity Management Pages
+
+Most entities in the system follow a common management pattern.
+
+Each page provides:
+
+- Table view of existing records
+- Add new record
+- Update existing record
+- Delete existing record
+- Success and error notifications
+
+Examples:
+
+- Branches
+- Suppliers
+- Warehouses
+- Employees
+- Products
+- Inventory
+- Shipping Companies
+- Cities
+
+### Screenshot
+
+<img width="1913" height="871" alt="generaltable" src="https://github.com/user-attachments/assets/cd36311c-b48f-4098-bb18-0a269e022f3d" />
+
+---
+
+# Add Record Functionality
+
+Users can create new records directly through modal forms.
+
+When the user clicks the **Add** button:
+
+1. A modal window opens.
+2. The user enters the required information.
+3. The data is validated.
+4. The request is sent to FastAPI.
+5. A new database record is created.
+6. The table refreshes automatically.
+
+### Example: Add Branch
+
+The user enters:
+
+- Branch Name
+- Address
+- Phone
+- City
+- Opening Date
+- Work ID
+
+After clicking **Save**, the new branch is inserted into the database and immediately appears in the table.
+
+### Screenshot
+
+<img width="1920" height="871" alt="addingbranch" src="https://github.com/user-attachments/assets/2ac50e48-ed44-410f-ac28-22d982cfdca8" />
+
+---
+
+# Successful Record Creation
+
+After a successful insertion:
+
+- A success notification is displayed.
+- The total record count is updated.
+- The new record becomes visible in the table.
+
+This provides immediate feedback to the user that the operation was completed successfully.
+
+### Screenshot
+
+<img width="1920" height="861" alt="branchadded" src="https://github.com/user-attachments/assets/5b00b93c-42e1-435f-af15-dfd009ffc42f" />
+
+---
+
+# Update Record Functionality
+
+Users can update existing records through dedicated update dialogs.
+
+The update process:
+
+1. Enter the record ID.
+2. Existing data is loaded automatically.
+3. Fields become editable.
+4. Changes are submitted.
+5. Database record is updated.
+6. Updated information is reflected immediately.
+
+### Example: Update Shipping Company
+
+The update screen automatically retrieves all company details and allows editing fields such as:
+
+- Company Name
+- Phone
+- Email
+- Vehicle Type
+- Status
+- Contract Number
+
+### Screenshot
+
+<img width="1903" height="856" alt="updateshippingcompany" src="https://github.com/user-attachments/assets/1bcc7b92-6693-4d13-bc3b-496f6ab024d9" />
+
+---
+
+# Successful Record Update
+
+After a successful update:
+
+- A confirmation message is displayed.
+- The table data is refreshed.
+- Updated values are visible immediately.
+
+### Screenshot
+
+<img width="1910" height="860" alt="companyupdated" src="https://github.com/user-attachments/assets/f3531a71-a300-4761-8237-25bd9d3616a1" />
+
+---
+
+# Delete Record Functionality
+
+Records can be removed from the system through delete dialogs.
+
+The deletion process:
+
+1. User enters the record ID.
+2. Confirmation is requested.
+3. Backend performs deletion.
+4. Table refreshes automatically.
+
+This functionality supports efficient data cleanup while maintaining database integrity.
+
+### Example: Delete Shipment
+
+### Screenshot
+
+<img width="1883" height="856" alt="deletingshipment" src="https://github.com/user-attachments/assets/902fbd69-a017-406d-8a1f-29a5d93dcff3" />
+
+---
+
+# Successful Record Deletion
+
+After deletion:
+
+- A success notification appears.
+- Record counters are updated.
+- The deleted record no longer appears in the table.
+
+### Screenshot
+
+<img width="1910" height="855" alt="shipmentdeleted" src="https://github.com/user-attachments/assets/b360d796-0b1a-4501-8b6c-76678ceae3ec" />
+
+---
+
+# Analytics Dashboard
+
+A dedicated analytics page was developed to expose database insights generated by SQL queries, functions, and procedures.
+
+The page allows users to execute advanced business analytics directly from the UI.
+
+Supported analytics include:
+
+- Shipments By Status
+- Shipments By Company
+- Top Product Category Per Region
+- Employees Hired Per Year
+
+The results are displayed in dynamic tables for easy interpretation.
+
+### Screenshot
+
+<img width="1546" height="865" alt="analytics" src="https://github.com/user-attachments/assets/530302e5-22bb-4f6f-9e6d-4508c89e80c9" />
+
+---
+
+# Function 1 Integration - Shipments By Status
+
+This feature integrates the PL/pgSQL function:
+
+```sql
+get_shipments_by_status()
+```
+
+Users select a shipment status from the interface.
+
+The backend invokes the database function and displays:
+
+- Shipment ID
+- Status
+- Tracking Number
+- Shipping Company
+- Vehicle Type
+
+This demonstrates direct integration between the UI and database functions.
+
+### Screenshot
+
+<img width="1437" height="863" alt="function1usage" src="https://github.com/user-attachments/assets/f4bea188-b884-4db9-be04-0dec2da9c166" />
+
+---
+
+# Function 2 Integration - Shipments By Company
+
+This feature integrates the PL/pgSQL function:
+
+```sql
+get_shipments_by_company()
+```
+
+Users enter a shipping company ID.
+
+The backend executes the function and displays:
+
+- Shipment ID
+- Shipment Status
+- Tracking Number
+- Company Name
+- Human-readable Status Label
+
+### Screenshot
+
+<img width="1437" height="866" alt="function2usage" src="https://github.com/user-attachments/assets/a55c9381-51a0-4049-a744-46804ebd1372" />
+
+---
+
+# Procedure Integration - Update Shipment Status
+
+This feature integrates the PL/pgSQL procedure:
+
+```sql
+update_shipment_status()
+```
+
+Workflow:
+
+1. User selects a shipment.
+2. User chooses a new valid status.
+3. Optional note is entered.
+4. Backend calls the stored procedure.
+5. Workflow rules are validated.
+6. Shipment status is updated.
+
+The procedure automatically:
+
+- Enforces allowed status transitions
+- Updates shipment status
+- Updates arrival date when required
+- Appends audit logs
+
+### Screenshot
+
+<img width="632" height="516" alt="procedureusage" src="https://github.com/user-attachments/assets/5feed6d7-2a3b-4e97-a371-5a0120e83df6" />
+
+---
+
+# Procedure Execution Result
+
+After successful execution:
+
+- Updated shipment information is displayed.
+- New status becomes visible.
+- Tracking information is shown.
+- Confirmation message is presented.
+
+### Screenshot
+
+<img width="642" height="315" alt="procedureworked" src="https://github.com/user-attachments/assets/b7670fc7-e746-4d88-b40d-dcdb22ed5a6d" />
+
+---
+
+# Summary
+
+Phase 5 transformed the database project into a fully operational logistics management application.
+
+The completed system provides:
+
+- Full CRUD support
+- Real-time interaction with PostgreSQL
+- Integration of database functions and procedures
+- Analytics and reporting capabilities
+- Responsive user interface
+- Business workflow enforcement
+- User-friendly data visualization
+
+The result is a complete Footwear Supply Chain Management System that combines database engineering, backend development, and modern web application design into a single integrated solution.
