@@ -33,51 +33,57 @@ Analytics
             </h2>
 
             <form action="/analytics" method="get">
+
                 <div class="flex gap-2">
 
-                    <input
+                    <select
                         name="status"
-                        class="input input-bordered flex-1"
-                        placeholder="pending / delivered">
+                        class="select select-bordered flex-1">
 
-                    <button class="btn btn-primary">
+                        <option value="">Select Status</option>
+
+                        <option value="pending"
+                            {% if request.query_params.get('status') == 'pending' %}selected{% endif %}>
+                            pending
+                        </option>
+
+                        <option value="in_transit"
+                            {% if request.query_params.get('status') == 'in_transit' %}selected{% endif %}>
+                            in_transit
+                        </option>
+
+                        <option value="delivered"
+                            {% if request.query_params.get('status') == 'delivered' %}selected{% endif %}>
+                            delivered
+                        </option>
+
+                        <option value="cancelled"
+                            {% if request.query_params.get('status') == 'cancelled' %}selected{% endif %}>
+                            cancelled
+                        </option>
+
+                        <option value="shipped"
+                            {% if request.query_params.get('status') == 'shipped' %}selected{% endif %}>
+                            shipped
+                        </option>
+
+                        <option value="delayed"
+                            {% if request.query_params.get('status') == 'delayed' %}selected{% endif %}>
+                            delayed
+                        </option>
+
+                    </select>
+
+                    <button
+                        type="button"
+                        onclick="searchByStatus()"
+                        class="btn btn-primary">
                         Search
                     </button>
 
                 </div>
+
             </form>
-
-            {% if status_shipments %}
-
-            <div class="overflow-x-auto mt-4">
-                <table class="table table-zebra">
-
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Status</th>
-                            <th>Tracking</th>
-                            <th>Company</th>
-                            <th>Vehicle</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                    {% for s in status_shipments %}
-                    <tr>
-                        <td>{{ s.shipment_id }}</td>
-                        <td>{{ s.status }}</td>
-                        <td>{{ s.tracking_number }}</td>
-                        <td>{{ s.shipping_company_name }}</td>
-                        <td>{{ s.vehicle_type }}</td>
-                    </tr>
-                    {% endfor %}
-                    </tbody>
-
-                </table>
-            </div>
-
-            {% endif %}
 
         </div>
     </div>
@@ -99,44 +105,15 @@ Analytics
                         class="input input-bordered flex-1"
                         placeholder="Company ID">
 
-                    <button class="btn btn-primary">
+                    <button
+                        type="button"
+                        onclick="searchByCompany()"
+                        class="btn btn-primary">
                         Search
                     </button>
 
                 </div>
             </form>
-
-            {% if company_shipments %}
-
-            <div class="overflow-x-auto mt-4">
-                <table class="table table-zebra">
-
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Status</th>
-                            <th>Tracking</th>
-                            <th>Company</th>
-                            <th>Label</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                    {% for s in company_shipments %}
-                    <tr>
-                        <td>{{ s.shipment_id }}</td>
-                        <td>{{ s.status }}</td>
-                        <td>{{ s.tracking_number }}</td>
-                        <td>{{ s.shipping_company_name }}</td>
-                        <td>{{ s.status_label }}</td>
-                    </tr>
-                    {% endfor %}
-                    </tbody>
-
-                </table>
-            </div>
-
-            {% endif %}
 
         </div>
     </div>
@@ -224,5 +201,468 @@ Analytics
     </div>
 
 </div>
+
+<dialog id="resultsModal" class="modal">
+
+    <div class="modal-box max-w-6xl">
+
+        <h3 class="font-bold text-lg mb-4">
+            Search Results
+        </h3>
+
+        <div id="modalContent">
+        </div>
+
+        <div class="modal-action">
+
+            <form method="dialog">
+                <button class="btn">
+                    Close
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<script>
+
+async function searchByStatus() {
+
+    const status =
+        document.querySelector('[name="status"]').value;
+
+    if (!status)
+        return;
+
+    const response =
+        await fetch(`/analytics/status?status=${status}`);
+
+    const data =
+        await response.json();
+
+    let html = `
+        <div class="overflow-x-auto">
+        <table class="table table-zebra">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Status</th>
+                    <th>Tracking</th>
+                    <th>Company</th>
+                    <th>Vehicle</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+    `;
+
+    data.slice(0, 20).forEach(row => {
+
+    html += `
+        <tr>
+            <td>${row.shipment_id}</td>
+            <td>${row.status}</td>
+            <td>${row.tracking_number}</td>
+            <td>${row.shipping_company_name}</td>
+            <td>${row.vehicle_type}</td>
+
+            <td>
+                <button
+                    class="btn btn-sm btn-warning"
+                    onclick="openUpdateModal(
+                        ${row.shipment_id},
+                        '${row.status}'
+                    )">
+                    Update
+                </button>
+            </td>
+
+        </tr>
+    `;
+   });
+
+    html += `
+            </tbody>
+        </table>
+        </div>
+    `;
+
+    document.getElementById("modalContent").innerHTML =
+        html;
+
+    document.getElementById("resultsModal").showModal();
+}
+
+
+async function searchByCompany() {
+
+    const companyId =
+        document.querySelector('[name="company_id"]').value;
+
+    if (!companyId)
+        return;
+
+    const response =
+        await fetch(`/analytics/company?company_id=${companyId}`);
+
+    const data =
+        await response.json();
+
+    let html = `
+        <div class="overflow-x-auto">
+        <table class="table table-zebra">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Status</th>
+                    <th>Tracking</th>
+                    <th>Company</th>
+                    <th>Label</th>
+                </tr>
+            </thead>
+
+            <tbody>
+    `;
+
+    data.slice(0, 20).forEach(row => {
+
+        html += `
+            <tr>
+                <td>${row.shipment_id}</td>
+                <td>${row.status}</td>
+                <td>${row.tracking_number}</td>
+                <td>${row.shipping_company_name}</td>
+                <td>${row.status_label}</td>
+            </tr>
+        `;
+    });
+
+    html += `
+            </tbody>
+        </table>
+        </div>
+    `;
+
+    document.getElementById("modalContent").innerHTML =
+        html;
+
+    document.getElementById("resultsModal").showModal();
+}
+
+const transitions = {
+
+    pending: [
+        "shipped"
+    ],
+
+    shipped: [
+        "delayed",
+        "in_transit"
+    ],
+
+    in_transit: [
+        "delayed",
+        "delivered"
+    ],
+
+    delayed: [
+        "in_transit"
+    ],
+
+    delivered: []
+};
+
+function openUpdateModal(
+    shipmentId,
+    currentStatus
+) {
+
+    document.getElementById(
+        "updateShipmentId"
+    ).value = shipmentId;
+
+    document.getElementById(
+        "currentStatus"
+    ).value = currentStatus;
+
+    const select =
+        document.getElementById(
+            "newStatus"
+        );
+
+    select.innerHTML = "";
+
+    const allowedStatuses =
+        transitions[currentStatus] || [];
+
+    if (allowedStatuses.length === 0) {
+
+        alert(
+            "No valid status transitions available."
+        );
+
+        return;
+    }
+
+    allowedStatuses.forEach(status => {
+
+        select.innerHTML += `
+            <option value="${status}">
+                ${status}
+            </option>
+        `;
+    });
+
+    document.getElementById(
+        "updateModal"
+    ).showModal();
+}
+
+
+async function saveShipmentStatus() {
+
+    const shipmentId =
+        document.getElementById(
+            "updateShipmentId"
+        ).value;
+
+    const newStatus =
+        document.getElementById(
+            "newStatus"
+        ).value;
+
+    const note =
+        document.getElementById(
+            "operatorNote"
+        ).value;
+
+    const response =
+        await fetch(
+            "/analytics/update-status",
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type":
+                    "application/json"
+                },
+
+                body: JSON.stringify({
+                    shipment_id: shipmentId,
+                    new_status: newStatus,
+                    note: note
+                })
+            }
+        );
+
+    const result =
+        await response.json();
+
+    const errorDiv =
+    document.getElementById(
+        "updateError"
+    );
+
+    if (!result.success) {
+
+       errorDiv.innerText = result.message;
+       errorDiv.classList.remove("hidden"
+    );
+
+    return;
+}
+
+errorDiv.classList.add(
+    "hidden"
+);
+
+document
+    .getElementById("updateModal")
+    .close();
+
+showSuccessToast(
+    "Shipment updated successfully"
+);
+
+document.getElementById(
+    "updatedShipmentDetails"
+).innerHTML = `
+    <p>
+        <strong>Shipment ID:</strong>
+        ${result.shipment.shipment_id}
+    </p>
+
+    <p>
+        <strong>Status:</strong>
+        ${result.shipment.status}
+    </p>
+
+    <p>
+        <strong>Tracking Number:</strong>
+        ${result.shipment.tracking_number}
+    </p>
+`;
+
+document
+    .getElementById(
+        "shipmentUpdatedModal"
+    )
+    .showModal();
+;}
+
+function showSuccessToast(message) {
+
+    const toast =
+        document.getElementById(
+            "successToast"
+        );
+
+    document.getElementById(
+        "successMessage"
+    ).innerText = message;
+
+    toast.classList.remove(
+        "hidden"
+    );
+
+    setTimeout(() => {
+
+        toast.classList.add(
+            "hidden"
+        );
+
+    }, 1500);
+}
+
+</script>
+
+<dialog id="updateModal" class="modal">
+
+    <div class="modal-box">
+
+        <h3 class="font-bold text-lg mb-4">
+            Update Shipment Status
+        </h3>
+
+        <div id="updateError"
+             class="alert alert-error hidden mb-4">
+        </div>
+
+        <input
+            type="hidden"
+            id="updateShipmentId">
+
+        <div class="mb-3">
+
+            <label class="label">
+                Current Status
+            </label>
+
+            <input
+                id="currentStatus"
+                class="input input-bordered w-full"
+                readonly>
+
+        </div>
+
+        <div class="mb-3">
+
+            <label class="label">
+                New Status
+            </label>
+
+            <select
+                id="newStatus"
+                class="select select-bordered w-full">
+
+                <option value="pending">pending</option>
+                <option value="in_transit">in_transit</option>
+                <option value="shipped">shipped</option>
+                <option value="delivered">delivered</option>
+                <option value="cancelled">cancelled</option>
+                <option value="delayed">delayed</option>
+
+            </select>
+
+        </div>
+
+        <div class="mb-3">
+
+            <label class="label">
+                Note
+            </label>
+
+            <textarea
+                id="operatorNote"
+                class="textarea textarea-bordered w-full"></textarea>
+
+        </div>
+
+        <div class="modal-action">
+
+            <button
+                class="btn btn-primary"
+                onclick="saveShipmentStatus()">
+                Save
+            </button>
+
+            <form method="dialog">
+                <button class="btn">
+                    Cancel
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+</dialog>
+
+<div
+    id="successToast"
+    class="toast toast-top toast-end hidden">
+
+    <div class="alert alert-success">
+
+        <span id="successMessage">
+            Shipment updated successfully
+        </span>
+
+    </div>
+
+</div>
+
+<dialog id="shipmentUpdatedModal" class="modal">
+
+    <div class="modal-box">
+
+        <h3 class="font-bold text-lg text-success">
+            Shipment Updated Successfully
+        </h3>
+
+        <div
+            id="updatedShipmentDetails"
+            class="py-4">
+        </div>
+
+        <div class="modal-action">
+
+            <form method="dialog">
+                <button class="btn btn-success">
+                    Close
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+
+</dialog>
 
 {% endblock %}

@@ -177,3 +177,68 @@ def get_employee_hiring_stats():
     finally:
         cur.close()
         conn.close()
+
+# =====================================================
+# PROCEDURE - UPDATE SHIPMENT STATUS
+# =====================================================
+
+def update_shipment_status_procedure(
+    shipment_id,
+    new_status,
+    operator_note=None
+):
+
+    conn = get_connection()
+    cur = conn.cursor()
+
+    try:
+
+        cur.execute(
+            """
+            CALL update_shipment_status(%s,%s,%s)
+            """,
+            (
+                shipment_id,
+                new_status,
+                operator_note
+            )
+        )
+
+        conn.commit()
+
+        cur.execute(
+    """
+    SELECT
+        shipment_id,
+        status,
+        tracking_number
+    FROM shipment
+    WHERE shipment_id = %s
+    """,
+    (shipment_id,)
+    ) 
+        row = cur.fetchone()
+        
+        return {
+    "success": True,
+    "message": "Shipment updated successfully",
+    "shipment": {
+        "shipment_id": row[0],
+        "status": row[1],
+        "tracking_number": str(row[2])
+        }
+    }
+
+    except Exception as e:
+
+        conn.rollback()
+
+        return {
+            "success": False,
+            "message": str(e)
+        }
+
+    finally:
+
+        cur.close()
+        conn.close()

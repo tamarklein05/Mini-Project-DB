@@ -9,11 +9,11 @@ Home
 <div class="mb-8">
 
     <h1 class="text-4xl font-bold">
-        Logistics Management System
+        SoleFlow Logistics Dashboard
     </h1>
 
     <p class="text-base-content/70 mt-2">
-        Manage products, suppliers, warehouses, inventory and shipments from a single platform.
+        Track inventory, suppliers, warehouses and shoe shipments across your retail supply chain.
     </p>
 
 </div>
@@ -60,14 +60,14 @@ Home
 
     </div>
 
-    <!-- PIE CHART (מתוקן) -->
+    <!-- PIE CHART -->
 
     <div class="card bg-base-100 shadow-xl h-full">
 
         <div class="card-body">
 
             <h2 class="card-title">
-                Shipment Status Distribution
+                Shipments By Status
             </h2>
 
             <div class="flex items-center justify-center grow">
@@ -82,11 +82,11 @@ Home
 
 </div>
 
-<!-- חובה: Chart.js -->
+<!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-    const data = {{ status_distribution | tojson }};
+    const data = JSON.parse('{{ status_distribution | tojson | safe }}');
 
     const labels = data.map(x => x.status);
     const values = data.map(x => x.total);
