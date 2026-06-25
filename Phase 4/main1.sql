@@ -58,7 +58,7 @@ BEGIN
     LOOP
         CALL update_shipment_status(
             v_rec.shipment_id,
-            'in_transit',
+            'shipped',
             'Main test program execution'
         );
     END LOOP;

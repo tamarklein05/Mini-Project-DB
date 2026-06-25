@@ -63,17 +63,3 @@ app.mount(
 templates = Jinja2Templates(directory="../templates")
 
 
-@app.get("/")
-def dashboard(request: Request):
-    stats = {
-        "products": "-",
-        "suppliers": "-",
-        "warehouses": "-",
-        "shipments": "-",
-        "employees": "-",
-        "shipping_companies": "-"
-    }
-    return templates.TemplateResponse(
-        "dashboard.html",
-        {"request": request, "stats": stats}
-    )
