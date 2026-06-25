@@ -1532,9 +1532,44 @@ BEGIN
     RETURN NEW;
 END;
 $$;
-```
+-- FUNCTION: public.check_inventory_quantity()
 
+-- DROP FUNCTION IF EXISTS public.check_inventory_quantity();
+
+CREATE OR REPLACE FUNCTION public.check_inventory_quantity()
+    RETURNS trigger
+    LANGUAGE 'plpgsql'
+    COST 100
+    VOLATILE NOT LEAKPROOF
+AS $BODY$
+DECLARE
+    v_product_name VARCHAR;  -- stores the product name for the error message
+BEGIN
+    -- Check if the quantity is 0 or negative
+    IF NEW.quantity <= 0 THEN
+
+        -- Fetch the product name using the product_id from the new record
+        SELECT product_name INTO v_product_name
+        FROM product
+        WHERE product_id = NEW.product_id;
+
+        -- Block the insert and return a descriptive error message
+        RAISE EXCEPTION
+            'Cannot add inventory for product "%" (id: %) — quantity must be greater than 0 (got: %)',
+            v_product_name, NEW.product_id, NEW.quantity;
+
+    END IF;
+
+    -- Allow the insert to proceed
+    RETURN NEW;
+END;
+$BODY$;
+
+ALTER FUNCTION public.check_inventory_quantity()
+    OWNER TO chaya;
+```
 ---
+
 
 ### Execution
 
@@ -1615,8 +1650,44 @@ BEGIN
     RETURN NEW;
 END;
 $$;
-```
+-- FUNCTION: public.prevent_salary_raise()
 
+-- DROP FUNCTION IF EXISTS public.prevent_salary_raise();
+
+CREATE OR REPLACE FUNCTION public.prevent_salary_raise()
+    RETURNS trigger
+    LANGUAGE 'plpgsql'
+    COST 100
+    VOLATILE NOT LEAKPROOF
+AS $BODY$
+DECLARE
+    v_raise_pct NUMERIC;  -- stores the calculated raise percentage
+BEGIN
+    -- Only check when the new salary is higher than the old salary
+    IF NEW.salary > OLD.salary THEN
+
+        -- Calculate the percentage increase
+        v_raise_pct := ((NEW.salary - OLD.salary) / OLD.salary) * 100;
+
+        -- Block the update if the raise exceeds 50%
+        IF v_raise_pct > 50 THEN
+            RAISE EXCEPTION 
+                'Cannot raise salary of "% %" by more than 50 percent — attempted raise: % percent (% -> %)',
+                OLD.first_name, OLD.last_name, 
+                ROUND(v_raise_pct, 2),
+                OLD.salary, NEW.salary;
+        END IF;
+
+    END IF;
+
+    -- Allow the update to proceed
+    RETURN NEW;
+END;
+$BODY$;
+
+ALTER FUNCTION public.prevent_salary_raise()
+    OWNER TO chaya;
+```
 ---
 
 ### Execution
